@@ -24,10 +24,10 @@ Optimistic Release variant: delivery window (neither side can move funds) → re
 (poster may dispute &amp; reclaim; silence releases payment) → worker claims. The two claim
 windows never overlap — no post-deadline race. Deterministic time settlement only:
 no delivery judgement, no arbiter.</p>
-<p><span class="pill warn">Testnet prototype</span> <span class="pill">Simulator never signs · Freighter/Varial signing in §4 (testnet)</span>
+<p><span class="pill warn">Testnet prototype</span> <span class="pill">Real wallet signing verified live on testnet — <a href="#wallet">jump to §4</a></span> <span class="pill">Sandbox simulator below never signs</span>
 <span class="pill">Never paste a secret key here</span></p>
 
-<div class="card"><h2 style="margin-top:0">1 · Create a simulated Optimistic Release escrow</h2>
+<div class="card"><h2 style="margin-top:0">1 · Sandbox: simulate an Optimistic Release escrow</h2>
 <div class="row"><div><label>Worker public key (G…)</label><input id="worker" placeholder="G... (56 chars)"></div>
 <div><label>Poster public key (G…)</label><input id="poster" placeholder="G... (56 chars)"></div></div>
 <div class="row"><div><label>Amount (XLM, ≤7 decimals)</label><input id="amount" value="25"></div>
@@ -77,7 +77,7 @@ poster button disables in the same tick — never both enabled, no race.</pre>
 <p class="small">404 = already claimed/gone. 5xx/network = status unknown, shown as such — never rendered as claimed.</p></div>
 
 
-<div class="card"><h2 style="margin-top:0">4 · Create a real testnet escrow with Freighter (now Varial)</h2>
+<div class="card" id="wallet"><h2 style="margin-top:0">4 · Create a real testnet escrow with Freighter (now Varial)</h2>
 <p class="small">Signs with the Freighter browser wallet (renamed Varial in Oct 2026, same extension) on <b>testnet</b> and submits to
 Horizon testnet. Uses the worker/amount/windows from §1; poster = your Freighter/Varial
 account. No secret key ever touches this page. If Freighter/Varial is not installed,
