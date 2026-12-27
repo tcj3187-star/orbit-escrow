@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OrbitEscrow — Optimistic Release micro-escrow (testnet prototype)</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b33;--ink:#e8ecf8;--mut:#9aa6c7;--acc:#6ee7a8;--warn:#fbbf24;--bad:#f87171;--line:#2a3560}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:880px;margin:0 auto;padding:28px 18px 60px}h1{font-size:34px;margin:0}h2{margin:28px 0 8px;font-size:20px}
+.sub{color:var(--mut)}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}input,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0d1330;color:var(--ink)}
+button{padding:10px 16px;border:0;border-radius:9px;background:var(--acc);color:#06210f;font-weight:700;cursor:pointer;margin:8px 8px 0 0}
+button[disabled]{opacity:.35;cursor:not-allowed}button.ghost{background:#26315e;color:var(--ink)}button.danger{background:var(--warn);color:#2a1a00}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+code{word-break:break-all;color:#b7c6ff}a{color:#8fd3ff}.pill{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:13px}
+.ok{color:var(--acc)}.warn{color:var(--warn)}.bad{color:var(--bad)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px;border-top:1px solid var(--line);vertical-align:top;text-align:left}
+#count{font-size:30px;font-weight:800}.small{font-size:13px;color:var(--mut)}
+#wout{white-space:pre-wrap;overflow-wrap:anywhere}
+.timeline{display:flex;gap:8px;margin:12px 0}.phase{flex:1;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;color:var(--mut);font-size:13px}
+.phase.on{border-color:var(--acc);color:var(--ink);background:#17301f}.phase.done{color:var(--acc)}
+</style></head><body><main>
+<h1>🛰️ OrbitEscrow</h1>
+<p class="sub">Time-locked micro-escrow for cross-border freelance deliverables ($50–$500) on Stellar,
+Optimistic Release variant: delivery window (neither side can move funds) → review window
+(poster may dispute &amp; reclaim; silence releases payment) → worker claims. The two claim
+windows never overlap — no post-deadline race. Deterministic time settlement only:
+no delivery judgement, no arbiter.</p>
+<p><span class="pill warn">Testnet prototype</span> <span class="pill">Simulator never signs · Freighter signing in §4 (testnet)</span>
+<span class="pill">Never paste a secret key here</span></p>
+
+<div class="card"><h2 style="margin-top:0">1 · Create a simulated Optimistic Release escrow</h2>
+<div class="row"><div><label>Worker public key (G…)</label><input id="worker" placeholder="G... (56 chars)"></div>
+<div><label>Poster public key (G…)</label><input id="poster" placeholder="G... (56 chars)"></div></div>
+<div class="row"><div><label>Amount (XLM, ≤7 decimals)</label><input id="amount" value="25"></div>
+<div><label>Task specification (memo = <code>orbit:&lt;22-hex SHA-256 prefix&gt;</code>, reference not proof)</label>
+<input id="task" value="Deliver logo pack (SVG+PNG) by Friday"></div></div>
+<div class="row"><div><label>Delivery window (seconds, LOCKED)</label><input id="delivery" type="number" value="20" min="1"></div>
+<div><label>Review window (seconds, REVIEW)</label><input id="review" type="number" value="30" min="1"></div></div>
+<button id="create">Lock escrow (simulate)</button>
+<button id="demo" class="ghost">▶ 50s demo preset (20s + 30s, sample keys)</button>
+<span id="err" class="bad"></span>
+<p class="small">Real creation runs via the library/CLI on testnet
+(<code>create_optimistic_escrow</code> in <code>orbit_escrow.py</code>); predicates:
+worker <code>NOT(before(release))</code>, poster
+<code>AND(NOT(before(dispute_start)), before(release))</code>.
+Optimistic path is offline-tested (139 tests + 1 opt-in live integration) <b>and</b> was run live on
+testnet on 2026-12-27 (both endings, hashes below). The simulator does not sign
+and is not on-chain proof.</p></div>
+
+<div class="card" id="live" hidden><h2 style="margin-top:0">2 · Escrow lifecycle (closed loop)</h2>
+<div class="timeline"><div class="phase" id="ph-LOCKED">LOCKED<br>delivery</div>
+<div class="phase" id="ph-REVIEW">REVIEW<br>poster may dispute</div>
+<div class="phase" id="ph-RELEASE">RELEASE<br>worker claims</div>
+<div class="phase" id="ph-TERM">CLAIMED / REFUNDED<br>terminal</div></div>
+<div id="count">—</div><p id="state" class="sub"></p>
+<p>Memo reference: <code id="memo"></code><br>
+Share link (simulation state in URL): <code id="share"></code></p>
+<button id="claimWorker" disabled>Worker: claim payment</button>
+<button id="claimPoster" class="danger" disabled>Poster: dispute &amp; reclaim</button>
+<p id="result"></p>
+<p class="small warn">Honest limits: delivery/quality is off-chain. In REVIEW the poster can
+reclaim for any reason (no arbiter); the worker's protection is the fixed schedule —
+poster cannot reclaim in LOCKED and cannot block release after REVIEW. Wrong worker
+address = no recovery. See <code>TRUST_BOUNDARIES.md</code>.</p></div>
+
+<div class="card"><h2 style="margin-top:0">State machine (mirrors <code>orbit_escrow.optimistic_state</code>)</h2>
+<pre class="small">LOCKED   now &lt; dispute_start             neither can claim
+REVIEW   dispute_start &lt;= now &lt; release  poster only (dispute = reclaim)
+RELEASE  release &lt;= now                  worker only (silence pays worker)
+CLAIMED / REFUNDED                        terminal, absorbing, no double-claim
+Half-open boundaries: at exactly `release` the worker button enables and the
+poster button disables in the same tick — never both enabled, no race.</pre>
+<p class="small" id="selfcheck">Boundary self-check: running…</p></div>
+
+<div class="card"><h2 style="margin-top:0">3 · Check a real testnet escrow (read-only)</h2>
+<label>Claimable balance ID (72 hex)</label><input id="bid" placeholder="00000000…">
+<button id="check" class="ghost">Look up on Horizon testnet</button><pre id="hout" class="small"></pre>
+<p class="small">404 = already claimed/gone. 5xx/network = status unknown, shown as such — never rendered as claimed.</p></div>
+
+
+<div class="card"><h2 style="margin-top:0">4 · Create a real testnet escrow with Freighter</h2>
+<p class="small">Signs with the Freighter browser wallet on <b>testnet</b> and submits to
+Horizon testnet. Uses the worker/amount/windows from §1; poster = your Freighter
+account. No secret key ever touches this page. If Freighter is not installed,
+use the simulation above. XDR construction is unit-checked offline; live
+signing requires your Freighter extension. <b>Experimental — unverified
+live:</b> XDR construction verified offline in Node (same SDK version,
+roundtrip OK); the live extension popup has not been executed end-to-end
+in the build environment. Simulator above is the zero-key default.</p>
+<button id="wconnect" class="ghost">Connect Freighter</button>
+<button id="wcreate" disabled>Lock escrow on testnet (Freighter)</button>
+<p id="wwarn" class="warn" role="status" hidden></p>
+<div class="row"><div><label>Claimable balance ID to claim (worker in RELEASE, or poster dispute in REVIEW)</label>
+<input id="wbalance" placeholder="00000000... (72 hex)"></div></div>
+<button id="wclaim" class="ghost" disabled>Claim escrow on testnet (Freighter)</button>
+<span id="waddr" class="small"></span>
+<pre id="wout" class="small"></pre></div>
+
+<div class="card"><h2 style="margin-top:0">Evidence (testnet: base 2026-12-24 + optimistic 2026-12-27, each path once)</h2>
+<table><tr><th>Step</th><th>Transaction (Horizon testnet)</th></tr>
+<tr><td>Create #1 (25 XLM)</td><td><a href="https://stellar.expert/explorer/testnet/tx/1bf57c969f42a2f7458db86d38efa5eeefc4fb4fe4123b7bfc688c06f3bcc312"><code>1bf57c96…bcc312</code></a></td></tr>
+<tr><td>Worker claims #1</td><td><a href="https://stellar.expert/explorer/testnet/tx/3291071e2f505ed90e79142fcc974ed1ce202a5b35566a2e12543c3e9f52eb2a"><code>3291071e…eb2a</code></a></td></tr>
+<tr><td>Create #2 (10 XLM, 20s window)</td><td><a href="https://stellar.expert/explorer/testnet/tx/82eca207e8c013d1e3b1bdf1ef631dd011ac84feb7e86c9c3696b3fca86d533b"><code>82eca207…533b</code></a></td></tr>
+<tr><td>Poster refunds #2</td><td><a href="https://stellar.expert/explorer/testnet/tx/9ec6b286f770be4fcd1f5f48b05d6b97944339a48b90785511ad1b1ff3422d44"><code>9ec6b286…2d44</code></a></td></tr>
+<tr><td>Optimistic A create (25 XLM, dispute path)</td><td><a href="https://stellar.expert/explorer/testnet/tx/9e7a0daa5cecf39c379f4dfb3a2d4a1848dc5f8e31a539751f9ab9db6a25aee8"><code>9e7a0daa…aee8</code></a></td></tr>
+<tr><td>Optimistic A poster disputes in REVIEW</td><td><a href="https://stellar.expert/explorer/testnet/tx/86f44faa0bdfb63943420567764af6ad0ba1420e7551328db6a97fb598962024"><code>86f44faa…2024</code></a></td></tr>
+<tr><td>Optimistic B create (10 XLM, silence path)</td><td><a href="https://stellar.expert/explorer/testnet/tx/bf0e463a84508b0daf59f838efca2924cb725f3539029684d8a5091cd9633e9b"><code>bf0e463a…e9b</code></a></td></tr>
+<tr><td>Optimistic B worker claims in RELEASE</td><td><a href="https://stellar.expert/explorer/testnet/tx/786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263"><code>786ac560…d263</code></a></td></tr>
+<tr><td>tUSD asset escrow create (50 tUSD, issued asset)</td><td><a href="https://stellar.expert/explorer/testnet/tx/dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9"><code>dd90dfec…a9</code></a></td></tr>
+<tr><td>tUSD worker claims in RELEASE</td><td><a href="https://stellar.expert/explorer/testnet/tx/1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9"><code>1124e1ce…a9</code></a></td></tr>
+</table><p class="small">Full hashes + verification table: <code>README.md</code>. Test evidence:
+<code>logs/test_121_output.txt</code> (121-test run, 2026-12-26; suite now 139+1);
+<code>logs/optimistic_testnet_run.json</code> (2026-12-27 live run, incl. three
+predicate-rejected claim attempts). This proves both base paths and both
+optimistic endings ran once on testnet — not mainnet safety or fees.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ERROR_MAP={BAD_KEY:'Public keys must be valid G… keys (format check only).',
+SAME_PARTY:'Worker and poster must differ.',BAD_AMOUNT:'Amount: decimal, ≤7 places, > 0, no exponent.',
+BAD_WINDOW:'Windows must be positive whole seconds.',WINDOW_TOO_LONG:'Each window is capped at 90 days.',
+BAD_BALANCE_ID:'Balance ID must be 72 hex characters.'};
+const MAX_WINDOW_SECONDS=90*86400;
+const unixNow=()=>Math.floor(Date.now()/1000);
+const validAmount=amount=>/^[0-9]+(\.[0-9]{1,7})?$/.test(amount)&&Number.isFinite(+amount)&&+amount>0;
+function windowError(delivery,review){
+  if(!Number.isInteger(delivery)||!Number.isInteger(review)||delivery<1||review<1)return 'BAD_WINDOW';
+  if(delivery>MAX_WINDOW_SECONDS||review>MAX_WINDOW_SECONDS)return 'WINDOW_TOO_LONG';
+}
+const validKey=k=>/^G[A-Z2-7]{55}$/.test(k.trim());
+// Pure state logic — mirrors orbit_escrow.optimistic_state exactly.
+function optimisticState(now,dispute,release,settled){
+  if(settled)return{state:settled,worker:false,poster:false,terminal:true};
+  if(now<dispute)return{state:'LOCKED',worker:false,poster:false,terminal:false};
+  if(now<release)return{state:'REVIEW',worker:false,poster:true,terminal:false};
+  return{state:'RELEASE',worker:true,poster:false,terminal:false};}
+// Boundary self-check (same cases as test_optimistic_release.py)
+(function(){const d=1000,r=2000,cases=[
+ [d-1,'LOCKED',false,false],[d,'REVIEW',false,true],[r-1,'REVIEW',false,true],[r,'RELEASE',true,false]];
+ const ok=cases.every(([t,s,w,p])=>{const x=optimisticState(t,d,r,null);
+   return x.state===s&&x.worker===w&&x.poster===p&&!(x.worker&&x.poster)});
+ $('selfcheck').innerHTML='Boundary self-check (dispute-1 / dispute / release-1 / release, never both enabled): '+
+  (ok?'<span class="ok">PASS</span>':'<span class="bad">FAIL</span>');})();
+
+let disputeAt=0,releaseAt=0,timer=null,settled=null,lockedAmount='',memoReference='';
+async function taskMemo(task){
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(task));
+  return 'orbit:'+Array.from(new Uint8Array(bytes).slice(0,11),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+function fail(code){$('err').textContent=ERROR_MAP[code]||code}
+function updateShare(){
+  const query=new URLSearchParams({dispute:disputeAt,release:releaseAt,amount:lockedAmount});
+  if(memoReference)query.set('memo',memoReference);
+  if(settled)query.set('settled',settled);
+  history.replaceState(null,'','?'+query);$('share').textContent=location.pathname.split('/').pop()+'?'+query;
+}
+function showSimulation(){
+  $('live').hidden=false;$('result').textContent='';$('memo').textContent=memoReference||'Not included in this link';
+  clearInterval(timer);tick();if(!settled)timer=setInterval(tick,250);
+}
+async function start(delivery,review){
+  const w=$('worker').value,p=$('poster').value,a=$('amount').value.trim(),task=$('task').value;$('err').textContent='';
+  if(!validKey(w)||!validKey(p))return fail('BAD_KEY');
+  if(w.trim()===p.trim())return fail('SAME_PARTY');
+  if(!validAmount(a))return fail('BAD_AMOUNT');
+  const error=windowError(delivery,review);
+  if(error)return fail(error);
+  if(!task.trim())return fail('Task spec must be non-empty (memo reference).');
+  const memo=await taskMemo(task);
+  disputeAt=unixNow()+delivery;releaseAt=disputeAt+review;
+  lockedAmount=a;memoReference=memo;settled=null;
+  updateShare();showSimulation();
+}
+function restoreSimulation(){
+  const query=new URLSearchParams(location.search);
+  if(!['dispute','release','amount','memo','settled'].some(key=>query.has(key)))return;
+  const dispute=Number(query.get('dispute')),release=Number(query.get('release'));
+  const amount=query.get('amount')||'',memo=query.get('memo')||'',terminal=query.get('settled');
+  if(!Number.isSafeInteger(dispute)||!Number.isSafeInteger(release)||dispute<=0||
+     windowError(1,release-dispute)||!validAmount(amount)||
+     (memo&&!/^orbit:[0-9a-f]{22}$/.test(memo))||![null,'CLAIMED','REFUNDED'].includes(terminal))
+    return fail('Invalid simulation link.');
+  disputeAt=dispute;releaseAt=release;lockedAmount=amount;memoReference=memo;settled=terminal;
+  $('amount').value=amount;$('review').value=release-dispute;
+  updateShare();showSimulation();
+}
+function tick(){
+  const now=unixNow(),s=optimisticState(now,disputeAt,releaseAt,settled);
+  for(const ph of['LOCKED','REVIEW','RELEASE'])
+    $('ph-'+ph).className='phase'+(s.state===ph?' on':
+      (['LOCKED','REVIEW','RELEASE'].indexOf(ph)<['LOCKED','REVIEW','RELEASE'].indexOf(s.state)||s.terminal?' done':''));
+  $('ph-TERM').className='phase'+(s.terminal?' on':'');
+  $('claimWorker').disabled=!s.worker;$('claimPoster').disabled=!s.poster;
+  $('claimWorker').textContent=s.state==='RELEASE'?'Worker: claim payment':'Worker: '+(s.state==='LOCKED'?'locked until review':'waiting out review');
+  $('claimPoster').textContent=s.state==='REVIEW'?'Poster: dispute & reclaim':'Poster: '+(s.state==='LOCKED'?'locked until review':'review window closed');
+  if(s.terminal){
+    $('count').textContent=s.state;$('state').textContent='';clearInterval(timer);
+    $('result').textContent=(settled==='CLAIMED'?'Worker paid ':'Poster reclaimed ')+lockedAmount+
+      ' XLM (simulated). On-chain the claimable balance is consumed atomically; the other path can no longer pay out.';
+    return;
+  }
+  const next=s.state==='LOCKED'?disputeAt:releaseAt;
+  $('count').textContent=s.state+' · '+Math.max(0,next-now)+'s to '+(s.state==='LOCKED'?'review':'release');
+  $('state').textContent={LOCKED:'Delivery window — neither side can move the funds.',
+    REVIEW:'Review window — poster may dispute & reclaim; silence releases payment to the worker.',
+    RELEASE:'Optimistic release — worker can claim; poster can no longer reclaim.'}[s.state];}
+function settle(who){
+  const canSettle=()=>{
+    const state=optimisticState(unixNow(),disputeAt,releaseAt,settled);
+    return who==='CLAIMED'?state.worker:state.poster;
+  };
+  if(!canSettle()){tick();return;}
+  if(who==='REFUNDED'&&!confirm('Disputing reclaims the funds and ends the escrow; the worker cannot be paid from it afterwards. Continue?'))return;
+  if(!canSettle()){tick();return fail('The review window closed before the refund was confirmed.');}
+  $('err').textContent='';settled=who;updateShare();tick();
+}
+$('create').onclick=()=>start(+$('delivery').value,+$('review').value);
+$('demo').onclick=()=>{$('worker').value='GBMZLN7LTB5FHZGQNE3PDCNVN5UNZDFIV5YBLH7GWHFD3AV7Q5DPGBGV';$('poster').value='GDA3Z4VJZQKVW3EPFC4T2RUBXKCEY3LRSTRFLB7YEBEFUOJTI2WFQETE';
+  $('delivery').value=20;$('review').value=30;start(20,30)};
+$('claimWorker').onclick=()=>settle('CLAIMED');
+$('claimPoster').onclick=()=>settle('REFUNDED');
+restoreSimulation();
+$('check').onclick=async()=>{const id=$('bid').value.trim();
+  if(!/^[0-9a-fA-F]{72}$/.test(id)){$('hout').textContent=ERROR_MAP.BAD_BALANCE_ID;return}
+  $('hout').textContent='Loading…';
+  try{const r=await fetch('https://horizon-testnet.stellar.org/claimable_balances/'+encodeURIComponent(id));
+   $('hout').textContent=r.status===404?'404 — already claimed or does not exist.'
+    :r.ok?JSON.stringify(await r.json(),null,2).slice(0,2000)
+    :'Status unknown — Horizon HTTP '+r.status+' (not claimed; retry).';
+  }catch(e){$('hout').textContent='Status unknown — lookup failed (offline?): '+e.message}};
+</script>
+<script type="module">
+// Freighter testnet signing (§4). Simulation above stays key-free.
+const $w=id=>document.getElementById(id);
+let freighter=null, sdk=null, posterAddr=null;
+function loadScript(src){return new Promise((res,rej)=>{
+  const el=document.createElement('script'); el.src=src;
+  el.onload=res; el.onerror=()=>rej(new Error('load failed: '+src));
+  document.head.appendChild(el);});}
+async function loadLibs(){
+  if(sdk&&freighter) return true;
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/@stellar/stellar-sdk@13.3.0/dist/stellar-sdk.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/@stellar/freighter-api@6.0.1/build/index.min.js');
+    sdk=window.StellarSdk; freighter=window.freighterApi;
+    if(!sdk||!freighter) throw new Error('CDN globals missing');
+    return true;
+  }catch(e){ $w('wout').textContent='Failed to load Stellar SDK/Freighter API from CDN: '+e.message; return false; }
+}
+function buildEscrowTx(S, sourceAccount, poster, worker, amount, disputeAt, releaseAt, memo){
+  const claimants=[
+    new S.Claimant(worker, S.Claimant.predicateNot(
+      S.Claimant.predicateBeforeAbsoluteTime(String(releaseAt)))),
+    new S.Claimant(poster, S.Claimant.predicateAnd(
+      S.Claimant.predicateNot(S.Claimant.predicateBeforeAbsoluteTime(String(disputeAt))),
+      S.Claimant.predicateBeforeAbsoluteTime(String(releaseAt)))),
+  ];
+  const builder=new S.TransactionBuilder(sourceAccount,
+      {fee:'1000', networkPassphrase:S.Networks.TESTNET});
+  if(memo) builder.addMemo(S.Memo.text(memo));
+  return builder
+    .addOperation(S.Operation.createClaimableBalance({
+      asset:S.Asset.native(), amount:String(amount), claimants}))
+    .setTimebounds(0,Math.min(unixNow()+120,disputeAt-1)).build();
+}
+function buildClaimTx(S, sourceAccount, balanceId){
+  return new S.TransactionBuilder(sourceAccount,
+      {fee:'1000', networkPassphrase:S.Networks.TESTNET})
+    .addOperation(S.Operation.claimClaimableBalance({balanceId}))
+    .setTimeout(120).build();
+}
+window.__orbitBuild=buildEscrowTx; window.__orbitClaim=buildClaimTx;
+function updateWalletWarning(){
+  const short=+$w('delivery').value<60||+$w('review').value<60;
+  $w('wwarn').hidden=!short;
+  $w('wwarn').textContent=short?'Short demo windows: signing and ledger confirmation take time. Use at least 60 seconds for each testnet window.':'';
+}
+for(const id of ['delivery','review'])$w(id).addEventListener('input',updateWalletWarning);
+$w('demo').addEventListener('click',updateWalletWarning);
+updateWalletWarning();
+async function balanceIdFromEffects(server,hash){
+  for(let attempt=0;attempt<5;attempt++){
+    try{
+      const effects=await server.effects().forTransaction(hash).call();
+      const effect=effects.records.find(record=>record.type==='claimable_balance_created'&&record.balance_id);
+      if(effect)return effect.balance_id;
+    }catch{}
+    if(attempt<4)await new Promise(resolve=>setTimeout(resolve,2000));
+  }
+  return '';
+}
+$w('wconnect').onclick=async()=>{
+  if(!await loadLibs()) return;
+  const conn=await freighter.isConnected().catch(e=>({error:e.message}));
+  if(conn.error||!conn.isConnected){
+    $w('wout').textContent='Freighter not detected. Install the Freighter extension, switch it to Testnet, fund via Friendbot, then reconnect. Simulation above still works.';
+    return;
+  }
+  const access=await freighter.requestAccess();
+  if(access.error){ $w('wout').textContent='Freighter access denied: '+access.error; return; }
+  posterAddr=access.address;
+  $w('waddr').textContent='Poster: '+posterAddr;
+  $w('wcreate').disabled=false; $w('wclaim').disabled=false;
+  $w('wout').textContent='Connected. Fill worker/amount/windows in §1, then lock.';
+};
+$w('wcreate').onclick=async()=>{
+  const worker=$w('worker').value.trim(), amount=$w('amount').value.trim();
+  const delivery=+$w('delivery').value, review=+$w('review').value;
+  if(!/^G[A-Z2-7]{55}$/.test(worker)){ $w('wout').textContent='Enter a valid worker G... key in §1 first.'; return; }
+  if(worker===posterAddr){ $w('wout').textContent='Worker and poster must differ.'; return; }
+  if(!validAmount(amount)){ $w('wout').textContent=ERROR_MAP.BAD_AMOUNT; return; }
+  const error=windowError(delivery,review);
+  if(error){ $w('wout').textContent=ERROR_MAP[error]; return; }
+  const task=$w('task').value;
+  if(!task.trim()){ $w('wout').textContent='Task spec must be non-empty (memo reference).'; return; }
+  const poster=posterAddr;
+  $w('wcreate').disabled=true;
+  $w('wbalance').value='';
+  $w('wout').textContent='Preparing escrow for Freighter…';
+  try{
+    const server=new sdk.Horizon.Server('https://horizon-testnet.stellar.org');
+    const source=await server.loadAccount(poster);
+    const memo=await taskMemo(task);
+    const disputeAt=unixNow()+delivery, releaseAt=disputeAt+review;
+    const tx=buildEscrowTx(sdk, source, poster, worker, amount, disputeAt, releaseAt, memo);
+    const signed=await freighter.signTransaction(tx.toXDR(),
+      {networkPassphrase:sdk.Networks.TESTNET, address:poster});
+    if(signed.error){ $w('wout').textContent='Signing failed: '+signed.error; return; }
+    const signedTx=sdk.TransactionBuilder.fromXDR(signed.signedTxXdr, sdk.Networks.TESTNET);
+    if(unixNow()>=disputeAt)throw new Error('Delivery window expired while signing. Start again with a longer window.');
+    if(unixNow()>Number(tx.timeBounds.maxTime))throw new Error('Signing timed out. Start again to rebuild the transaction.');
+    const resp=await server.submitTransaction(signedTx);
+    $w('wout').textContent='Escrow created on testnet. Looking up the balance ID…';
+    const balanceId=await balanceIdFromEffects(server,resp.hash);
+    $w('wbalance').value=balanceId;
+    $w('wout').innerHTML='Escrow created on testnet. Tx: <a href="https://stellar.expert/explorer/testnet/tx/'
+      +resp.hash+'">'+resp.hash+'</a>'
+      +(balanceId?'\nBalance ID (auto-filled below, share with worker): '+balanceId:'\nBalance ID not found after 5 attempts. Check the transaction effects before claiming.')
+      +'\nLOCKED until '+disputeAt+', REVIEW until '+releaseAt+' (unix).';
+  }catch(e){
+    $w('wout').textContent='Failed: '+(e.response?.data?.extras?.result_codes
+      ? JSON.stringify(e.response.data.extras.result_codes) : e.message);
+  }finally{
+    $w('wcreate').disabled=false;
+  }
+};
+
+$w('wclaim').onclick=async()=>{
+  const balanceId=$w('wbalance').value.trim();
+  if(!/^[0-9a-fA-F]{72}$/.test(balanceId)){ $w('wout').textContent='Enter a 72-hex balance ID.'; return; }
+  try{
+    const server=new sdk.Horizon.Server('https://horizon-testnet.stellar.org');
+    const source=await server.loadAccount(posterAddr);
+    const tx=buildClaimTx(sdk, source, balanceId);
+    const signed=await freighter.signTransaction(tx.toXDR(),
+      {networkPassphrase:sdk.Networks.TESTNET, address:posterAddr});
+    if(signed.error){ $w('wout').textContent='Signing failed: '+signed.error; return; }
+    const resp=await server.submitTransaction(
+      sdk.TransactionBuilder.fromXDR(signed.signedTxXdr, sdk.Networks.TESTNET));
+    $w('wout').innerHTML='Claimed on testnet. Tx: <a href="https://stellar.expert/explorer/testnet/tx/'
+      +resp.hash+'">'+resp.hash+'</a>';
+  }catch(e){
+    $w('wout').textContent='Claim failed (predicate window may be closed): '
+      +(e.response?.data?.extras?.result_codes
+        ? JSON.stringify(e.response.data.extras.result_codes) : e.message);
+  }
+};
+</script>
+</body></html>
