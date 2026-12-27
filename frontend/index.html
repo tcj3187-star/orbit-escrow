@@ -42,7 +42,7 @@ no delivery judgement, no arbiter.</p>
 (<code>create_optimistic_escrow</code> in <code>orbit_escrow.py</code>); predicates:
 worker <code>NOT(before(release))</code>, poster
 <code>AND(NOT(before(dispute_start)), before(release))</code>.
-Optimistic path is offline-tested (139 tests + 1 opt-in live integration) <b>and</b> was run live on
+Optimistic path is offline-tested (141 tests + 1 opt-in live integration) <b>and</b> was run live on
 testnet on 2026-12-27 (both endings, hashes below). The simulator does not sign
 and is not on-chain proof.</p></div>
 
@@ -115,7 +115,7 @@ test-env CDN/Horizon egress was proxied). Simulator above is the zero-key defaul
 <tr><td>Circle USDC escrow create (10 USDC)</td><td><a href="https://stellar.expert/explorer/testnet/tx/1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e"><code>1b10cb5c…81e</code></a></td></tr>
 <tr><td>Circle USDC worker claim</td><td><a href="https://stellar.expert/explorer/testnet/tx/9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3"><code>9d8204c2…9d3</code></a></td></tr>
 </table><p class="small">Full hashes + verification table: <code>README.md</code>. Test evidence:
-<code>logs/test_121_output.txt</code> (121-test run, 2026-12-26; suite now 139+1);
+<code>logs/test_121_output.txt</code> (121-test run, 2026-12-26; suite now 141+1);
 <code>logs/optimistic_testnet_run.json</code> (2026-12-27 live run, incl. three
 predicate-rejected claim attempts). This proves both base paths and both
 optimistic endings ran once on testnet — not mainnet safety or fees.</p></div>
@@ -158,7 +158,7 @@ function updateShare(){
   const query=new URLSearchParams({dispute:disputeAt,release:releaseAt,amount:lockedAmount});
   if(memoReference)query.set('memo',memoReference);
   if(settled)query.set('settled',settled);
-  history.replaceState(null,'','?'+query);$('share').textContent=location.pathname.split('/').pop()+'?'+query;
+  try{history.replaceState(null,'','?'+query)}catch(e){/* file:// */}$('share').textContent=location.pathname.split('/').pop()+'?'+query;
 }
 function showSimulation(){
   $('live').hidden=false;$('result').textContent='';$('memo').textContent=memoReference||'Not included in this link';
@@ -221,7 +221,7 @@ function settle(who){
   $('err').textContent='';settled=who;updateShare();tick();
 }
 $('create').onclick=()=>start(+$('delivery').value,+$('review').value);
-$('demo').onclick=()=>{$('worker').value='GBMZLN7LTB5FHZGQNE3PDCNVN5UNZDFIV5YBLH7GWHFD3AV7Q5DPGBGV';$('poster').value='GDA3Z4VJZQKVW3EPFC4T2RUBXKCEY3LRSTRFLB7YEBEFUOJTI2WFQETE';
+$('demo').onclick=()=>{if($('worker').value.trim()&&$('worker').value.trim()!=='GBMZLN7LTB5FHZGQNE3PDCNVN5UNZDFIV5YBLH7GWHFD3AV7Q5DPGBGV'&&!confirm('Demo preset replaces the worker address in §1 (also used by §4 live signing). Continue?'))return;$('worker').value='GBMZLN7LTB5FHZGQNE3PDCNVN5UNZDFIV5YBLH7GWHFD3AV7Q5DPGBGV';$('poster').value='GDA3Z4VJZQKVW3EPFC4T2RUBXKCEY3LRSTRFLB7YEBEFUOJTI2WFQETE';
   $('delivery').value=20;$('review').value=30;start(20,30)};
 $('claimWorker').onclick=()=>settle('CLAIMED');
 $('claimPoster').onclick=()=>settle('REFUNDED');
@@ -308,10 +308,12 @@ $w('wconnect').onclick=async()=>{
   if(access.error){ $w('wout').textContent='Freighter access denied: '+access.error; return; }
   posterAddr=access.address;
   $w('waddr').textContent='Poster: '+posterAddr;
-  $w('wcreate').disabled=false; $w('wclaim').disabled=false;
+  if(!creating)$w('wcreate').disabled=false; $w('wclaim').disabled=false;
   $w('wout').textContent='Connected. Fill worker/amount/windows in §1, then lock.';
 };
+let creating=false;
 $w('wcreate').onclick=async()=>{
+  if(creating)return;
   const worker=$w('worker').value.trim(), amount=$w('amount').value.trim();
   const delivery=+$w('delivery').value, review=+$w('review').value;
   if(!/^G[A-Z2-7]{55}$/.test(worker)){ $w('wout').textContent='Enter a valid worker G... key in §1 first.'; return; }
@@ -322,7 +324,7 @@ $w('wcreate').onclick=async()=>{
   const task=$w('task').value;
   if(!task.trim()){ $w('wout').textContent='Task spec must be non-empty (memo reference).'; return; }
   const poster=posterAddr;
-  $w('wcreate').disabled=true;
+  creating=true;$w('wcreate').disabled=true;
   $w('wbalance').value='';
   $w('wout').textContent='Preparing escrow for Freighter…';
   try{
@@ -337,7 +339,7 @@ $w('wcreate').onclick=async()=>{
     const signedTx=sdk.TransactionBuilder.fromXDR(signed.signedTxXdr, sdk.Networks.TESTNET);
     if(unixNow()>=disputeAt)throw new Error('Delivery window expired while signing. Start again with a longer window.');
     if(unixNow()>Number(tx.timeBounds.maxTime))throw new Error('Signing timed out. Start again to rebuild the transaction.');
-    const resp=await server.submitTransaction(signedTx);
+    let resp;try{resp=await server.submitTransaction(signedTx)}catch(e){if(!e.response)throw new Error('Submit outcome unknown for tx '+signedTx.hash().toString('hex')+'; check that hash on Stellar Expert before retrying (retrying may lock funds twice).');throw e}
     $w('wout').textContent='Escrow created on testnet. Looking up the balance ID…';
     const balanceId=await balanceIdFromEffects(server,resp.hash);
     $w('wbalance').value=balanceId;
@@ -349,7 +351,7 @@ $w('wcreate').onclick=async()=>{
     $w('wout').textContent='Failed: '+(e.response?.data?.extras?.result_codes
       ? JSON.stringify(e.response.data.extras.result_codes) : e.message);
   }finally{
-    $w('wcreate').disabled=false;
+    creating=false;$w('wcreate').disabled=false;
   }
 };
 
