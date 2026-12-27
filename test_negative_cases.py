@@ -7,8 +7,9 @@ from unittest.mock import MagicMock
 
 import pytest
 from stellar_sdk import Keypair
+from stellar_sdk.exceptions import Ed25519SecretSeedInvalidError
 
-from orbit_escrow import OrbitEscrow
+from orbit_escrow import OrbitEscrow, ValidationError
 
 WORKER = "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7"
 POSTER = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
@@ -85,14 +86,14 @@ def test_create_bad_inputs_never_touch_network(amount, worker, window):
 
 def test_create_bad_poster_secret_rejected_offline():
     esc = bare_escrow()
-    with pytest.raises(Exception):
+    with pytest.raises(Ed25519SecretSeedInvalidError):
         esc.create_escrow("SXXX-not-a-secret", WORKER, "10", 3600, "task")
     esc.server.load_account.assert_not_called()
 
 
 def test_claim_bad_secret_rejected_offline():
     esc = bare_escrow()
-    with pytest.raises(Exception):
+    with pytest.raises(ValidationError):
         esc.claim("SXXX-not-a-secret", "0000abc")
     esc.server.load_account.assert_not_called()
     esc.server.submit_transaction.assert_not_called()
