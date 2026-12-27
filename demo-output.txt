@@ -1,0 +1,21 @@
+== OrbitEscrow demo on Stellar testnet ==
+poster GBQRKVGZQY5UMBG5MNCUCK7MPT776VRZL73KIK7DWSWUO4VS6EB4SZ4B
+worker GASRJSVC4WHV4UU4JERA4B2EDYAH264KRUZXME64EUVHUOIPL2SRCGIR
+funded via friendbot: poster 10000.0000000 XLM, worker 10000.0000000 XLM
+
+-- escrow 1: worker delivers and claims 25 XLM --
+created balance 0000000029567f2a8248b0f2d793b0c32f28cdc9ce1996120adacd9a5428963f3201f2ca
+  tx 1bf57c969f42a2f7458db86d38efa5eeefc4fb4fe4123b7bfc688c06f3bcc312
+  task sha256 6701cce2060fc0b1e6ef7e6d256fcf655d3e9743daebcfb57fd241efe25dbb94
+worker claimed, tx 3291071e2f505ed90e79142fcc974ed1ce202a5b35566a2e12543c3e9f52eb2a
+worker balance now 10024.9999900 XLM
+
+-- escrow 2: worker ghosts, poster refunds after deadline --
+created balance 00000000ca985f865ca06e256830d0e3aa0bbc2e6e217ea26cb81c566156d0f46fd46fc2
+  tx 82eca207e8c013d1e3b1bdf1ef631dd011ac84feb7e86c9c3696b3fca86d533b
+  refund opens at unix 1798106549
+waiting 21s for the refund predicate to open...
+poster refunded, tx 9ec6b286f770be4fcd1f5f48b05d6b97944339a48b90785511ad1b1ff3422d44
+poster balance now 9974.9999700 XLM
+
+Demo complete: both escrow paths settled on testnet.
