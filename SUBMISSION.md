@@ -57,8 +57,8 @@ Honest boundaries: predicates enforce time, not deliverable quality;
 REVIEW reclaim is unilateral (no arbitration); no early release
 (predicates immutable); browser UI simulation never signs; Freighter testnet signing is
 implemented in frontend §4 with XDR construction checked offline, but
-live signing not yet exercised (no extension in build environment); mainnet untested; zero live users/revenue.
-Next steps after the hackathon: live-verify Freighter signing with real
+browser signing verified live on testnet 2026-12-27 with Varial Wallet 5.55.0 (lock 769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde, REVIEW claim 728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); mainnet untested; zero live users/revenue.
+Next steps after the hackathon: live-verify with real
 users, USDC against Circle's issuer, SEP-24 off-ramp links.
 
 **Tech stack:** Python, stellar-sdk, Stellar claimable balances (CAP-23), Horizon API, Friendbot (testnet)

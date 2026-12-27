@@ -8,8 +8,8 @@ cannot). Claim windows never overlap. Deterministic time settlement
 only — no delivery judgement, no arbiter.**
 
 Scope, exactly as implemented: Python library + CLI + single-file
-frontend (simulation + experimental Freighter/Varial testnet signing, live
-signing not yet exercised) at https://tcj3187-star.github.io/orbit-escrow/frontend/, native XLM and issued assets, Horizon status
+frontend (simulation + Freighter/Varial testnet signing, verified live
+2026-12-27 with Varial Wallet 5.55.0) at https://tcj3187-star.github.io/orbit-escrow/frontend/, native XLM and issued assets, Horizon status
 lookup. No agent-board/bounty-platform/x402 integration, no delivery/
 quality check, no arbiter. A naive base mode (worker unconditional,
 poster after deadline, with its race) is included and labelled for
@@ -18,7 +18,7 @@ comparison. See `TRUST_BOUNDARIES.md`.
 ## Evidence verification table (read this first)
 
 One command re-checks every claimed hash live on Horizon:
-`python verify_evidence.py` → `ALL VERIFIED` (10/10, checked 2026-12-27).
+`python verify_evidence.py` → `ALL VERIFIED` (12/12, checked 2026-12-27).
 
 Every claim below maps to evidence in this repo or on testnet, and to how
 a reviewer can check it in minutes. Anything marked **pending** is not
@@ -34,7 +34,7 @@ claimed as done.
 | Optimistic Release run live on testnet (dispute + silence-release) | Create `9e7a0daa…aee8` → dispute-refund `86f44faa…2024`; create `bf0e463a…e9b` → silence-claim `786ac560…d263`; `logs/optimistic_testnet_run.json` + `optimistic_demo.py` | Open each hash on Horizon testnet; re-run `.venv/bin/python optimistic_demo.py` | ✅ Ran once, 2026-12-27; 3 predicate-violating claims rejected on-chain (LOCKED worker, LOCKED poster, RELEASE poster) |
 | Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 Freighter experimental |
 | Horizon read-only status lookup, 404 vs 5xx distinguished | Frontend §3 + `status` handling tests | Paste a claimed balance ID (404) vs a malformed ID (rejected locally) | ✅ Implemented |
-| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ⚠️ Implemented; live signing not yet exercised (no Freighter/Varial extension in build env); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
+| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ✅ Verified live 2026-12-27 (Varial 5.55.0 real popup sign: lock [76981811…](https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde) → REVIEW claim [728c1c71…](https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); test-env CDN/Horizon egress proxied, screenshots docs/evidence/09–11); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
 | State-machine visuals + evidence index | `docs/evidence/` (real Chromium screenshots `01_create-form.png`…`08_test-log.png`, captured 2026-12-27, plus earlier labelled state cards) | Open the PNGs; LOCKED both buttons disabled, REVIEW/RELEASE exactly one enabled, CLAIMED/REFUNDED show "(simulated)" | ✅ Done 2026-12-27 |
 | ~90-second demo video | `docs/orbitescrow-demo-90s.mp4` (92s, 720p, narrated screen recording of the simulation + evidence + real test/testnet output, recorded 2026-12-27; TTS narration) + `VIDEO_SCRIPT_90S.md` | Play the MP4; honesty lines at start/middle/end | ✅ Recorded; ⏳ public upload link pending owner confirmation |
 | Issued-asset escrow (stablecoin path) | tUSD (test-issued stand-in, not Circle USDC) optimistic escrow: create `dd90dfec…a9` → worker claim `1124e1ce…a9`, trustlines + issuance hashes in `logs/asset_testnet_run.json`, `asset_demo.py` | Open hashes on Horizon testnet; re-run `.venv/bin/python asset_demo.py` | ✅ Ran once 2026-12-27; same code path accepts USDC code+issuer, not run against Circle's issuer |
@@ -121,18 +121,18 @@ embedding the primitive where crypto-native builders already work:
 developer/bounty communities (SDK + link generator for GitHub issue
 rewards), freelancer-initiated escrow links for repeat clients, and an
 expansion path of issued-asset support (done, see evidence), Freighter
-browser signing (implemented, live signing unverified), and SEP-24 off-ramp links.
+browser signing (verified live on testnet 2026-12-27), and SEP-24 off-ramp links.
 
 ### Honest market limitations
 No quality arbitration (REVIEW reclaim is unilateral); no early release
-(predicates are immutable); browser Freighter signing is experimental/unverified live;
+(predicates are immutable); browser Freighter/Varial signing verified live on testnet once (2026-12-27);
 pre-launch: zero mainnet users, zero revenue.
 
 ## Who it is for
 - Repeat client/contractor pairs and crypto-native bounty posters
   evaluating deadline-refund escrow for micro-deliverables — as a testnet
   prototype to evaluate, not yet a production payment tool (mainnet
-  untested, wallet signing unverified live).
+  untested).
 
 ## How to run
 
@@ -264,7 +264,7 @@ and `00000000ca985f865ca06e256830d0e3aa0bbc2e6e217ea26cb81c566156d0f46fd46fc2`
   phase/button matrix mirroring `optimistic_state`, 60s demo preset,
   on-page boundary self-check, share-link state, read-only Horizon
   testnet lookup (404 vs 5xx distinguished), §4 experimental Freighter
-  testnet signing (create + claim; live signing unverified).
+  testnet signing (create + claim; verified live 2026-12-27).
 - `logs/test_121_output.txt` — full verbose pytest evidence (121 passed,
   2026-12-26 run; suite is now 139 + 1 opt-in integration).
 - `asset_demo.py` — live issued-asset (tUSD stand-in) optimistic escrow

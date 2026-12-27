@@ -14,6 +14,8 @@ HASHES = {
     "optimistic B silence claim": "786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263",
     "tUSD create": "dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9",
     "tUSD worker claim": "1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9",
+    "varial browser lock": "769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde",
+    "varial browser claim": "728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c",
 }
 
 def main() -> int:
