@@ -1,0 +1,22 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt pytest pytest-cov ruff
+      - run: ruff check orbit_escrow.py cli.py optimistic_demo.py asset_demo.py
+      - run: python -m pytest -q --cov=orbit_escrow --cov-report=term-missing
+  frontend-xdr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm i --no-save @stellar/stellar-sdk@13.3.0
+      - run: node frontend/xdr_check.js
