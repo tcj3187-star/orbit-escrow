@@ -1,0 +1,10 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/dorahacks/stellar-full-orbit/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/dorahacks/stellar-full-orbit
+plugins: cov-7.1.0
+collecting ... collected 1 item
+
+test_integration_testnet.py::test_optimistic_silence_release_live PASSED [100%]
+
+============================== 1 passed in 29.34s ==============================
