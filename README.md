@@ -18,7 +18,7 @@ comparison. See `TRUST_BOUNDARIES.md`.
 ## Evidence verification table (read this first)
 
 One command re-checks every claimed hash live on Horizon:
-`python verify_evidence.py` → `ALL VERIFIED` (12/12, checked 2026-12-27).
+`python verify_evidence.py` → `ALL VERIFIED` (16/16, checked 2026-12-27).
 
 Every claim below maps to evidence in this repo or on testnet, and to how
 a reviewer can check it in minutes. Anything marked **pending** is not
@@ -32,12 +32,12 @@ claimed as done.
 | Optimistic Release state machine: LOCKED/REVIEW/RELEASE, no race, half-open boundaries | `orbit_escrow.optimistic_state` + `test_optimistic_release.py` (15 cases, in the 139) | Run that test file; boundary cases dispute-1/dispute/release-1/release | ✅ Offline-verified |
 | Optimistic Release predicates built correctly | `build_optimistic_claimants` + predicate-structure tests | Inspect tests `test_worker_predicate_not_before_release`, `test_poster_predicate_and_window` | ✅ Offline-verified |
 | Optimistic Release run live on testnet (dispute + silence-release) | Create `9e7a0daa…aee8` → dispute-refund `86f44faa…2024`; create `bf0e463a…e9b` → silence-claim `786ac560…d263`; `logs/optimistic_testnet_run.json` + `optimistic_demo.py` | Open each hash on Horizon testnet; re-run `.venv/bin/python optimistic_demo.py` | ✅ Ran once, 2026-12-27; 3 predicate-violating claims rejected on-chain (LOCKED worker, LOCKED poster, RELEASE poster) |
-| Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 Freighter experimental |
+| Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 wallet signing verified live (Varial 5.55.0, both poster-refund and worker-claim loops) |
 | Horizon read-only status lookup, 404 vs 5xx distinguished | Frontend §3 + `status` handling tests | Paste a claimed balance ID (404) vs a malformed ID (rejected locally) | ✅ Implemented |
-| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ✅ Verified live 2026-12-27 (Varial 5.55.0 real popup sign: lock [76981811…](https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde) → REVIEW claim [728c1c71…](https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); test-env CDN/Horizon egress proxied, screenshots docs/evidence/09–11); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
+| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ✅ Verified live 2026-12-27 (Varial 5.55.0 real popup sign: lock [76981811…](https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde) → REVIEW claim [728c1c71…](https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); test-env CDN/Horizon egress proxied, screenshots docs/evidence/09–12); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
 | State-machine visuals + evidence index | `docs/evidence/` (real Chromium screenshots `01_create-form.png`…`08_test-log.png`, captured 2026-12-27, plus earlier labelled state cards) | Open the PNGs; LOCKED both buttons disabled, REVIEW/RELEASE exactly one enabled, CLAIMED/REFUNDED show "(simulated)" | ✅ Done 2026-12-27 |
-| ~90-second demo video | `docs/orbitescrow-demo-90s.mp4` (92s, 720p, narrated screen recording of the simulation + evidence + real test/testnet output, recorded 2026-12-27; TTS narration) + `VIDEO_SCRIPT_90S.md` | Play the MP4; honesty lines at start/middle/end | ✅ Recorded; ⏳ public upload link pending owner confirmation |
-| Issued-asset escrow (stablecoin path) | tUSD (test-issued stand-in, not Circle USDC) optimistic escrow: create `dd90dfec…a9` → worker claim `1124e1ce…a9`, trustlines + issuance hashes in `logs/asset_testnet_run.json`, `asset_demo.py` | Open hashes on Horizon testnet; re-run `.venv/bin/python asset_demo.py` | ✅ Ran once 2026-12-27; same code path accepts USDC code+issuer, not run against Circle's issuer |
+| ~90-second demo video | `docs/orbitescrow-demo-90s.mp4` (92s, 720p, narrated screen recording of the simulation + evidence + real test/testnet output, recorded 2026-12-27; TTS narration) + `VIDEO_SCRIPT_90S.md` | Play the MP4; honesty lines at start/middle/end | ✅ Recorded (v2 in production) |
+| Circle USDC escrow (stablecoin path) | Real Circle testnet USDC (issuer `GBBD47IF…FLA5`): create 10 USDC [1b10cb5c…](https://stellar.expert/explorer/testnet/tx/1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e) → worker claim [9d8204c2…](https://stellar.expert/explorer/testnet/tx/9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3); `logs/usdc_testnet_run.json`. Earlier tUSD test-issued run: create `dd90dfec…a9` → claim `1124e1ce…a9` (`asset_demo.py`) | Open hashes on Stellar Expert; `python verify_evidence.py` | ✅ Ran 2026-12-27 against Circle's testnet issuer |
 | Mainnet safety, real users/revenue | — | — | ❌ Not claimed (mainnet untested) |
 
 ## How it works
@@ -263,7 +263,7 @@ and `00000000ca985f865ca06e256830d0e3aa0bbc2e6e217ea26cb81c566156d0f46fd46fc2`
   simulation: create → LOCKED → REVIEW → RELEASE → CLAIMED/REFUNDED,
   phase/button matrix mirroring `optimistic_state`, 60s demo preset,
   on-page boundary self-check, share-link state, read-only Horizon
-  testnet lookup (404 vs 5xx distinguished), §4 experimental Freighter
+  testnet lookup (404 vs 5xx distinguished), §4 Freighter/Varial wallet signing (verified live)
   testnet signing (create + claim; verified live 2026-12-27).
 - `logs/test_121_output.txt` — full verbose pytest evidence (121 passed,
   2026-12-26 run; suite is now 139 + 1 opt-in integration).
@@ -292,9 +292,9 @@ status lookups trust the Horizon instance queried.
   reveal or an arbiter design (note: CAP-23 predicates cannot express
   true 2-of-3 multisig arbitration; that needs Soroban or multisig).
 - Issued assets are supported (`--asset-code/--asset-issuer`, trustline
-  helpers) and proven on testnet with a test-issued tUSD stand-in
-  (2026-12-27); not run against Circle's USDC issuer, and claimants
-  must hold a trustline before claiming.
+  helpers) and proven on testnet with real Circle USDC (2026-12-27,
+  create 1b10cb5c… → worker claim 9d8204c2…); claimants must hold a
+  trustline before claiming.
 - Secrets are passed on the CLI for demo simplicity; production use should
   sign via a wallet/agent signer.
 
