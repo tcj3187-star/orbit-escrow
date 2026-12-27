@@ -1,8 +1,16 @@
 """Boundary/race/state-machine tests (Neon P0-2). Offline, pure logic + mock."""
-import pytest
 from unittest.mock import MagicMock
-from orbit_escrow import (OrbitEscrow, escrow_state, validate_refund_window,
-    validate_balance_id, ValidationError, MAX_REFUND_WINDOW_SECONDS)
+
+import pytest
+
+from orbit_escrow import (
+    MAX_REFUND_WINDOW_SECONDS,
+    OrbitEscrow,
+    ValidationError,
+    escrow_state,
+    validate_balance_id,
+    validate_refund_window,
+)
 W="GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7"
 D=1_800_000_000
 # deadline boundary: t-1, t, t+1
