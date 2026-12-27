@@ -24,7 +24,7 @@ Optimistic Release variant: delivery window (neither side can move funds) → re
 (poster may dispute &amp; reclaim; silence releases payment) → worker claims. The two claim
 windows never overlap — no post-deadline race. Deterministic time settlement only:
 no delivery judgement, no arbiter.</p>
-<p><span class="pill warn">Testnet prototype</span> <span class="pill">Simulator never signs · Freighter signing in §4 (testnet)</span>
+<p><span class="pill warn">Testnet prototype</span> <span class="pill">Simulator never signs · Freighter/Varial signing in §4 (testnet)</span>
 <span class="pill">Never paste a secret key here</span></p>
 
 <div class="card"><h2 style="margin-top:0">1 · Create a simulated Optimistic Release escrow</h2>
@@ -77,21 +77,21 @@ poster button disables in the same tick — never both enabled, no race.</pre>
 <p class="small">404 = already claimed/gone. 5xx/network = status unknown, shown as such — never rendered as claimed.</p></div>
 
 
-<div class="card"><h2 style="margin-top:0">4 · Create a real testnet escrow with Freighter</h2>
-<p class="small">Signs with the Freighter browser wallet on <b>testnet</b> and submits to
-Horizon testnet. Uses the worker/amount/windows from §1; poster = your Freighter
-account. No secret key ever touches this page. If Freighter is not installed,
+<div class="card"><h2 style="margin-top:0">4 · Create a real testnet escrow with Freighter (now Varial)</h2>
+<p class="small">Signs with the Freighter browser wallet (renamed Varial in Oct 2026, same extension) on <b>testnet</b> and submits to
+Horizon testnet. Uses the worker/amount/windows from §1; poster = your Freighter/Varial
+account. No secret key ever touches this page. If Freighter/Varial is not installed,
 use the simulation above. XDR construction is unit-checked offline; live
-signing requires your Freighter extension. <b>Experimental — unverified
+signing requires your Freighter/Varial extension. <b>Experimental — unverified
 live:</b> XDR construction verified offline in Node (same SDK version,
 roundtrip OK); the live extension popup has not been executed end-to-end
 in the build environment. Simulator above is the zero-key default.</p>
-<button id="wconnect" class="ghost">Connect Freighter</button>
-<button id="wcreate" disabled>Lock escrow on testnet (Freighter)</button>
+<button id="wconnect" class="ghost">Connect Freighter / Varial</button>
+<button id="wcreate" disabled>Lock escrow on testnet (Freighter/Varial)</button>
 <p id="wwarn" class="warn" role="status" hidden></p>
 <div class="row"><div><label>Claimable balance ID to claim (worker in RELEASE, or poster dispute in REVIEW)</label>
 <input id="wbalance" placeholder="00000000... (72 hex)"></div></div>
-<button id="wclaim" class="ghost" disabled>Claim escrow on testnet (Freighter)</button>
+<button id="wclaim" class="ghost" disabled>Claim escrow on testnet (Freighter/Varial)</button>
 <span id="waddr" class="small"></span>
 <pre id="wout" class="small"></pre></div>
 
@@ -289,10 +289,12 @@ async function balanceIdFromEffects(server,hash){
   return '';
 }
 $w('wconnect').onclick=async()=>{
+  $w('wout').textContent='Connecting to Freighter/Varial…';
   if(!await loadLibs()) return;
-  const conn=await freighter.isConnected().catch(e=>({error:e.message}));
+  const timeout=new Promise(res=>setTimeout(()=>res({error:'timeout'}),5000));
+  const conn=await Promise.race([freighter.isConnected().catch(e=>({error:e.message})),timeout]);
   if(conn.error||!conn.isConnected){
-    $w('wout').textContent='Freighter not detected. Install the Freighter extension, switch it to Testnet, fund via Friendbot, then reconnect. Simulation above still works.';
+    $w('wout').textContent='Freighter/Varial not detected. Install Varial Wallet (formerly Freighter, by Stellar Development Foundation) from the Chrome Web Store, switch it to Testnet, fund via Friendbot, then reconnect. Simulation above still works.';
     return;
   }
   const access=await freighter.requestAccess();
