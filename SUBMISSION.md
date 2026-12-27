@@ -36,8 +36,12 @@ Verified on-chain evidence (Stellar testnet, Horizon):
   https://stellar.expert/explorer/testnet/tx/bf0e463a84508b0daf59f838efca2924cb725f3539029684d8a5091cd9633e9b
   → worker claim in RELEASE
   https://stellar.expert/explorer/testnet/tx/786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263
-- Issued-asset path 2026-12-27 (tUSD test-issued stand-in, not Circle
-  USDC; same code path accepts USDC code+issuer): create 50 tUSD
+- Circle USDC path 2026-12-27 (real Circle testnet USDC, issuer
+  GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5): create 10 USDC
+  https://stellar.expert/explorer/testnet/tx/1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e
+  → worker claim in RELEASE
+  https://stellar.expert/explorer/testnet/tx/9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3
+- Issued-asset path 2026-12-27 (tUSD test-issued): create 50 tUSD
   https://stellar.expert/explorer/testnet/tx/dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9
   → worker claim
   https://stellar.expert/explorer/testnet/tx/1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9
@@ -60,8 +64,12 @@ Wallet 5.55.0 (Freighter's successor): lock
 https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde
 → REVIEW claim
 https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c
+Worker-side browser loop also verified 2026-12-27: lock
+https://stellar.expert/explorer/testnet/tx/c81634800fa0d49b2d66d4e1108a91b00eee6f67d0e1b79fabc033d5af5fe27a
+→ worker claim in RELEASE
+https://stellar.expert/explorer/testnet/tx/e90f430b2b783a9c6495faf1c09330aa4212fb02c92f22b4cc68d27f2a39dce5
 Next steps after the hackathon: live-verify with real
-users, USDC against Circle's issuer, SEP-24 off-ramp links.
+users, SEP-24 off-ramp links.
 
 **Tech stack:** Python (stellar-sdk) SDK + CLI; vanilla JavaScript frontend (@stellar/stellar-sdk, @stellar/freighter-api) on GitHub Pages; Stellar claimable balances (CAP-23), Horizon API, Friendbot (testnet); GitHub Actions CI
 

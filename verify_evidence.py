@@ -16,6 +16,10 @@ HASHES = {
     "tUSD worker claim": "1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9",
     "varial browser lock": "769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde",
     "varial browser claim": "728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c",
+    "varial worker-path lock": "c81634800fa0d49b2d66d4e1108a91b00eee6f67d0e1b79fabc033d5af5fe27a",
+    "varial worker RELEASE claim": "e90f430b2b783a9c6495faf1c09330aa4212fb02c92f22b4cc68d27f2a39dce5",
+    "circle usdc create": "1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e",
+    "circle usdc worker claim": "9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3",
 }
 
 def main() -> int:
