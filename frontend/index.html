@@ -82,10 +82,11 @@ poster button disables in the same tick — never both enabled, no race.</pre>
 Horizon testnet. Uses the worker/amount/windows from §1; poster = your Freighter/Varial
 account. No secret key ever touches this page. If Freighter/Varial is not installed,
 use the simulation above. XDR construction is unit-checked offline; live
-signing requires your Freighter/Varial extension. <b>Experimental — unverified
-live:</b> XDR construction verified offline in Node (same SDK version,
-roundtrip OK); the live extension popup has not been executed end-to-end
-in the build environment. Simulator above is the zero-key default.</p>
+signing requires your Freighter/Varial extension. <b>Verified live on testnet 2026-12-27</b> with Varial Wallet 5.55.0
+(real extension popup sign + submit + REVIEW claim; lock
+<a href="https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde"><code>76981811…adde</code></a>,
+claim <a href="https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c"><code>728c1c71…c9c</code></a>;
+test-env CDN/Horizon egress was proxied). Simulator above is the zero-key default.</p>
 <button id="wconnect" class="ghost">Connect Freighter / Varial</button>
 <button id="wcreate" disabled>Lock escrow on testnet (Freighter/Varial)</button>
 <p id="wwarn" class="warn" role="status" hidden></p>
@@ -107,6 +108,8 @@ in the build environment. Simulator above is the zero-key default.</p>
 <tr><td>Optimistic B worker claims in RELEASE</td><td><a href="https://stellar.expert/explorer/testnet/tx/786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263"><code>786ac560…d263</code></a></td></tr>
 <tr><td>tUSD asset escrow create (50 tUSD, issued asset)</td><td><a href="https://stellar.expert/explorer/testnet/tx/dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9"><code>dd90dfec…a9</code></a></td></tr>
 <tr><td>tUSD worker claims in RELEASE</td><td><a href="https://stellar.expert/explorer/testnet/tx/1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9"><code>1124e1ce…a9</code></a></td></tr>
+<tr><td>Varial browser lock (5 XLM, §4 live sign)</td><td><a href="https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde"><code>76981811…adde</code></a></td></tr>
+<tr><td>Varial browser poster claim in REVIEW</td><td><a href="https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c"><code>728c1c71…c9c</code></a></td></tr>
 </table><p class="small">Full hashes + verification table: <code>README.md</code>. Test evidence:
 <code>logs/test_121_output.txt</code> (121-test run, 2026-12-26; suite now 139+1);
 <code>logs/optimistic_testnet_run.json</code> (2026-12-27 live run, incl. three
