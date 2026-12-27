@@ -1,0 +1,61 @@
+{
+  "network": "testnet",
+  "asset": "tUSD:GBKEXJVROI2URTTNDXUKU4G2QLRPIBAH52XBRP74EQIVBZETJQ2IAF3I",
+  "issuer": "GBKEXJVROI2URTTNDXUKU4G2QLRPIBAH52XBRP74EQIVBZETJQ2IAF3I",
+  "poster": "GD3CYJHDK5IDLHVAXAR6MOUPTKQI4GLHCRV5QLL6KBY5U4ZWWKHI5THB",
+  "worker": "GBI47S7OXMILVAQEUSFJ2F57NYHBDMDSE7KQB7IWXMNGFJDAODF27XBY",
+  "steps": [
+    {
+      "step": "poster_trustline",
+      "tx_hash": "8c326a1e1d8f7c2f7beb124b6d67d384aeb38cf83939fb4a066684bb2c965c26",
+      "horizon": {
+        "successful": true,
+        "ledger": 6462482,
+        "created_at": "2026-12-27T01:47:50Z"
+      }
+    },
+    {
+      "step": "worker_trustline",
+      "tx_hash": "715f8f635fde790f666c7d72b57da7d81cd6c146f771d90cb9063f5d47050fb0",
+      "horizon": {
+        "successful": true,
+        "ledger": 6462483,
+        "created_at": "2026-12-27T01:47:55Z"
+      }
+    },
+    {
+      "step": "issue_to_poster",
+      "tx_hash": "70651e3b6652e9eb5a4d8666cdede24e5e4202719330793c8eec666d5876ef56",
+      "amount": "100",
+      "horizon": {
+        "successful": true,
+        "ledger": 6462484,
+        "created_at": "2026-12-27T01:48:00Z"
+      }
+    },
+    {
+      "step": "create_escrow",
+      "tx_hash": "dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9",
+      "balance_id": "00000000fa7db27973af57f169887ed2b50a184df99dd44ed425b55319c2eeed9fb55105",
+      "amount": "50",
+      "asset": "tUSD:GBKEXJVROI2URTTNDXUKU4G2QLRPIBAH52XBRP74EQIVBZETJQ2IAF3I",
+      "release_after_unix": 1798336115,
+      "horizon": {
+        "successful": true,
+        "ledger": 6462485,
+        "created_at": "2026-12-27T01:48:05Z"
+      }
+    },
+    {
+      "step": "worker_claim_release",
+      "tx_hash": "1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9",
+      "horizon": {
+        "successful": true,
+        "ledger": 6462493,
+        "created_at": "2026-12-27T01:48:45Z"
+      }
+    }
+  ],
+  "balance_gone": true,
+  "finished_unix": 1798336127
+}
