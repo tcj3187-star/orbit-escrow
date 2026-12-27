@@ -1,0 +1,45 @@
+== Optimistic Release live run on Stellar testnet ==
+poster   GDA3Z4VJZQKVW3EPFC4T2RUBXKCEY3LRSTRFLB7YEBEFUOJTI2WFQETE
+worker A GBMZLN7LTB5FHZGQNE3PDCNVN5UNZDFIV5YBLH7GWHFD3AV7Q5DPGBGV  (dispute path)
+worker B GCG44BD5RFOA53RIWH3QW7HOGBLEWIGOHD3ZNYIKAVZSIXDCH5HGUTQH  (silence path)
+funded via Friendbot (testnet XLM only)
+
+[A dispute] created 25 XLM balance 0000000041e78f921aabbb86e527c9db75c04a7ff88842b8deb974761550824e2d51cacf
+  tx 149b14f74721d1e27f4815f4b921159262254fa0880ffa0867c010d3b3953866
+[B silence] created 10 XLM balance 000000006ba422a02f363bef8fd38d2c481f2d015b101c5097d00d8ab6954e267ebf8038
+  tx 94df1a9d3708c734cae1484fe307e1e0443a84dad48c0e04d00437f7badfee92
+
+LOCKED: neither side may claim
+  A worker early claim in LOCKED: rejected as expected (<Response [status_code=400, text={
+  "type": "https://stellar.org/horizon-errors/transaction_failed",
+  "title": "Transa )
+  A poster early reclaim in LOCKED: rejected as expected (<Response [status_code=400, text={
+  "type": "https://stellar.org/horizon-errors/transaction_failed",
+  "title": "Transa )
+  waiting 13s -> A enters REVIEW
+  waiting 3s -> A enters REVIEW
+  waiting 0s -> A enters REVIEW
+
+REVIEW (A): poster disputes and reclaims
+  poster refunded, tx da73276863b47e0242d668aa4aed21d35c10af1f1cb2e2bcf4f180ff28e56d26
+  waiting 47s -> B enters RELEASE
+  waiting 37s -> B enters RELEASE
+  waiting 27s -> B enters RELEASE
+  waiting 17s -> B enters RELEASE
+  waiting 7s -> B enters RELEASE
+  waiting 0s -> B enters RELEASE
+
+RELEASE (B): poster window closed, worker claims
+  B poster late reclaim in RELEASE: rejected as expected (<Response [status_code=400, text={
+  "type": "https://stellar.org/horizon-errors/transaction_failed",
+  "title": "Transa )
+  worker claimed, tx 3884d71389e490dd66ef31e155b6f7cca54c6c7b07b979b6541aa4033569d507
+
+Verifying every hash on Horizon testnet...
+  A_create: successful=True ledger=6462206
+  B_create: successful=True ledger=6462207
+  A_poster_dispute_refund: successful=True ledger=6462213
+  B_worker_silence_claim: successful=True ledger=6462224
+  balances consumed: {'A_balance_gone': True, 'B_balance_gone': True}
+
+Done. Evidence written to /home/hatch/workspace/dorahacks/stellar-full-orbit/logs/optimistic_testnet_run.json
