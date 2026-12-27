@@ -1,4 +1,4 @@
-# DoraHacks submission draft — Stellar Hacks: Full Orbit
+# DoraHacks submission — Stellar Hacks: Full Orbit
 
 **Title:** OrbitEscrow — Zero-Contract, Time-Locked Optimistic Escrow on Stellar (CAP-23)
 
@@ -22,8 +22,7 @@ balance time predicates — no custom smart contracts, no custodian:
   (`NOT(before(release))`); the poster can no longer claw back.
 
 Disjoint windows eliminate the claim/refund race at expiry at protocol
-level (the naive two-predicate base mode, with its known race, is included
-and labelled for comparison). A truncated SHA-256 reference to the
+level. A truncated SHA-256 reference to the
 deliverable spec rides in the tx memo (88-bit pointer, not full terms).
 Target wedge: repeat client–contractor pairs and reputation-backed
 crypto-native micro-tasks, not zero-trust strangers.
@@ -50,25 +49,22 @@ Included: Python SDK + CLI (one-command demos `cli.py demo`,
 `optimistic_demo.py`, `asset_demo.py`), 139 offline unit/mock tests +
 1 opt-in live integration test (passed live 2026-12-27), 97% coverage of
 the core module, CI (pytest + coverage + ruff), single-file browser
-simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 8 real screenshots, 92-second narrated demo video, README
+simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 13 real screenshots, 92-second narrated demo video, README
 evidence verification table + market-fit section.
 
 Honest boundaries: predicates enforce time, not deliverable quality;
 REVIEW reclaim is unilateral (no arbitration); no early release
-(predicates immutable); browser UI simulation never signs; Freighter testnet signing is
-implemented in frontend §4 with XDR construction checked offline, but
-browser signing verified live on testnet 2026-12-27 with Varial Wallet 5.55.0 (lock 769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde, REVIEW claim 728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); mainnet untested; zero live users/revenue.
+(predicates immutable); mainnet untested; zero live users/revenue.
+Browser wallet signing verified live on testnet 2026-12-27 via Varial
+Wallet 5.55.0 (Freighter's successor): lock
+https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde
+→ REVIEW claim
+https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c
 Next steps after the hackathon: live-verify with real
 users, USDC against Circle's issuer, SEP-24 off-ramp links.
 
-**Tech stack:** Python, stellar-sdk, Stellar claimable balances (CAP-23), Horizon API, Friendbot (testnet)
+**Tech stack:** Python (stellar-sdk) SDK + CLI; vanilla JavaScript frontend (@stellar/stellar-sdk, @stellar/freighter-api) on GitHub Pages; Stellar claimable balances (CAP-23), Horizon API, Friendbot (testnet); GitHub Actions CI
 
-**Repo:** (fill in after pushing — needs owner confirmation)
-**Demo video:** `docs/orbitescrow-demo-90s.mp4` in repo (92s narrated screen recording, 2026-12-27); public link to fill after owner-confirmed upload
-
-**Checklist:**
-- [ ] Owner confirms public scope + repo name, then push (exclude .venv/)
-- [x] Re-verify base hashes; optimistic + tUSD testnet runs done, hashes in README
-- [x] Real screenshots (2026-12-27, Chromium)
-- [x] Demo video recorded (92s MP4 in repo); [ ] upload + fill public link
-- [ ] Submit before 2026-12-29 20:00 UTC on DoraHacks, verify recorded
+**Repo:** https://github.com/tcj3187-star/orbit-escrow
+**Live demo:** https://tcj3187-star.github.io/orbit-escrow/frontend/
+**Demo video:** `docs/orbitescrow-demo-90s.mp4` in repo (92s narrated screen recording, 2026-12-27)
