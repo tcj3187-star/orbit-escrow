@@ -1,0 +1,18 @@
+== Issued-asset optimistic escrow on Stellar testnet ==
+issuer GBKEXJVROI2URTTNDXUKU4G2QLRPIBAH52XBRP74EQIVBZETJQ2IAF3I
+poster GD3CYJHDK5IDLHVAXAR6MOUPTKQI4GLHCRV5QLL6KBY5U4ZWWKHI5THB
+worker GBI47S7OXMILVAQEUSFJ2F57NYHBDMDSE7KQB7IWXMNGFJDAODF27XBY
+asset  tUSD:GBKEXJVROI2URTTNDXUKU4G2QLRPIBAH52XBRP74EQIVBZETJQ2IAF3I (test-issued stand-in, not Circle USDC)
+poster_trustline tx 8c326a1e1d8f7c2f7beb124b6d67d384aeb38cf83939fb4a066684bb2c965c26
+worker_trustline tx 715f8f635fde790f666c7d72b57da7d81cd6c146f771d90cb9063f5d47050fb0
+issuer -> poster 100 tUSD tx 70651e3b6652e9eb5a4d8666cdede24e5e4202719330793c8eec666d5876ef56
+created 50 tUSD escrow balance 00000000fa7db27973af57f169887ed2b50a184df99dd44ed425b55319c2eeed9fb55105
+  tx dd90dfec0077c33f1959bcd3465ccd45a5b43cccc9a0c8b4c1e6df17e6aa72a9
+waiting 38s for RELEASE (silence pays worker)...
+worker claimed 50 tUSD tx 1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9
+  poster_trustline: successful=True
+  worker_trustline: successful=True
+  issue_to_poster: successful=True
+  create_escrow: successful=True
+  worker_claim_release: successful=True
+Done. Evidence written to /home/hatch/workspace/dorahacks/stellar-full-orbit/logs/asset_testnet_run.json
