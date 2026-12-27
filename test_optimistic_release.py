@@ -4,8 +4,14 @@ Schedule: LOCKED [.., dispute) -> REVIEW [dispute, release) poster only
 -> RELEASE [release, ..) worker only. Windows are disjoint: race=False.
 """
 import pytest
-from orbit_escrow import (OrbitEscrow, optimistic_state,
-    validate_optimistic_schedule, ValidationError, MAX_REFUND_WINDOW_SECONDS)
+
+from orbit_escrow import (
+    MAX_REFUND_WINDOW_SECONDS,
+    OrbitEscrow,
+    ValidationError,
+    optimistic_state,
+    validate_optimistic_schedule,
+)
 W = "GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7"
 D, R = 1_800_000_000, 1_800_172_800  # dispute start, release (+48h review)
 
@@ -67,7 +73,7 @@ def test_bool_timestamp_rejected():
     assert e.value.code == "BAD_TIMESTAMP_TYPE"
 
 def test_worker_predicate_not_before_release():
-    worker, poster = OrbitEscrow.build_optimistic_claimants(W, _poster(), D, R)
+    worker, _poster_claimant = OrbitEscrow.build_optimistic_claimants(W, _poster(), D, R)
     pred = worker.predicate
     assert worker.destination == W
     assert pred.not_predicate.abs_before == R and pred.abs_before is None
