@@ -1,0 +1,40 @@
+== Optimistic Release live run on Stellar testnet ==
+poster   GCR5NAJVRNUAIBAZYVZEJIZSG4CJW45UAWHOZAEQNSHFGJBZLBX5UQQG
+worker A GCQVT666AG33OKBNUBJZQWZLNNWHZYG7Q4Q4O52BXCUIY6LI27EAY463  (dispute path)
+worker B GCJALR2HTKWBXUPGA5ZRF36GK2V2B6CIYAL2Q3BVIZ2RNMN7JPBNYHVQ  (silence path)
+funded via Friendbot (testnet XLM only)
+
+[A dispute] created 25 XLM balance 000000003215165f95a38f6d2e8fa696e323aab7b462b541a3c04ff521538bfb6f97e2c3
+  tx 9e7a0daa5cecf39c379f4dfb3a2d4a1848dc5f8e31a539751f9ab9db6a25aee8
+[B silence] created 10 XLM balance 000000000b0ea5a22df947dec154e4d09d7dcac3b6f11c6c0d59114e931ce80e481bdfc5
+  tx bf0e463a84508b0daf59f838efca2924cb725f3539029684d8a5091cd9633e9b
+
+LOCKED: neither side may claim
+  A worker early claim in LOCKED: rejected as expected, result_codes={'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}
+  A poster early reclaim in LOCKED: rejected as expected, result_codes={'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}
+  waiting 12s -> A enters REVIEW
+  waiting 2s -> A enters REVIEW
+  waiting 0s -> A enters REVIEW
+
+REVIEW (A): poster disputes and reclaims
+  poster refunded, tx 86f44faa0bdfb63943420567764af6ad0ba1420e7551328db6a97fb598962024
+  waiting 52s -> B enters RELEASE
+  waiting 42s -> B enters RELEASE
+  waiting 32s -> B enters RELEASE
+  waiting 22s -> B enters RELEASE
+  waiting 12s -> B enters RELEASE
+  waiting 2s -> B enters RELEASE
+  waiting 0s -> B enters RELEASE
+
+RELEASE (B): poster window closed, worker claims
+  B poster late reclaim in RELEASE: rejected as expected, result_codes={'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}
+  worker claimed, tx 786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263
+
+Verifying every hash on Horizon testnet...
+  A_create: successful=True ledger=6463415
+  B_create: successful=True ledger=6463416
+  A_poster_dispute_refund: successful=True ledger=6463421
+  B_worker_silence_claim: successful=True ledger=6463433
+  balances consumed: {'A_balance_gone': True, 'B_balance_gone': True}
+
+Done. Evidence written to /home/hatch/workspace/dorahacks/stellar-full-orbit/logs/optimistic_testnet_run.json
