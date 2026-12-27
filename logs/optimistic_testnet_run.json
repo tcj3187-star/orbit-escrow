@@ -1,0 +1,86 @@
+{
+  "network": "testnet",
+  "started_unix": 1798340729,
+  "poster": "GCR5NAJVRNUAIBAZYVZEJIZSG4CJW45UAWHOZAEQNSHFGJBZLBX5UQQG",
+  "worker_dispute": "GCQVT666AG33OKBNUBJZQWZLNNWHZYG7Q4Q4O52BXCUIY6LI27EAY463",
+  "worker_silence": "GCJALR2HTKWBXUPGA5ZRF36GK2V2B6CIYAL2Q3BVIZ2RNMN7JPBNYHVQ",
+  "steps": [
+    {
+      "step": "A_create",
+      "balance_id": "000000003215165f95a38f6d2e8fa696e323aab7b462b541a3c04ff521538bfb6f97e2c3",
+      "tx_hash": "9e7a0daa5cecf39c379f4dfb3a2d4a1848dc5f8e31a539751f9ab9db6a25aee8",
+      "amount_xlm": "25",
+      "dispute_start_unix": 1798340754,
+      "release_after_unix": 1798340934,
+      "horizon": {
+        "hash": "9e7a0daa5cecf39c379f4dfb3a2d4a1848dc5f8e31a539751f9ab9db6a25aee8",
+        "successful": true,
+        "ledger": 6463415,
+        "created_at": "2026-12-27T03:05:35Z",
+        "source_account": "GCR5NAJVRNUAIBAZYVZEJIZSG4CJW45UAWHOZAEQNSHFGJBZLBX5UQQG"
+      }
+    },
+    {
+      "step": "B_create",
+      "balance_id": "000000000b0ea5a22df947dec154e4d09d7dcac3b6f11c6c0d59114e931ce80e481bdfc5",
+      "tx_hash": "bf0e463a84508b0daf59f838efca2924cb725f3539029684d8a5091cd9633e9b",
+      "amount_xlm": "10",
+      "release_after_unix": 1798340809,
+      "horizon": {
+        "hash": "bf0e463a84508b0daf59f838efca2924cb725f3539029684d8a5091cd9633e9b",
+        "successful": true,
+        "ledger": 6463416,
+        "created_at": "2026-12-27T03:05:40Z",
+        "source_account": "GCR5NAJVRNUAIBAZYVZEJIZSG4CJW45UAWHOZAEQNSHFGJBZLBX5UQQG"
+      }
+    },
+    {
+      "label": "A worker early claim in LOCKED",
+      "result": "rejected",
+      "error": "<Response [status_code=400, text={\n  \"type\": \"https://stellar.org/horizon-errors/transaction_failed\",\n  \"title\": \"Transaction Failed\",\n  \"status\": 400,\n  \"detail\": \"The transaction failed when submitted to the stellar network. The `extras.result_codes` field on this response contains further details",
+      "result_codes": "{'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}",
+      "attempted_unix": 1798340744
+    },
+    {
+      "label": "A poster early reclaim in LOCKED",
+      "result": "rejected",
+      "error": "<Response [status_code=400, text={\n  \"type\": \"https://stellar.org/horizon-errors/transaction_failed\",\n  \"title\": \"Transaction Failed\",\n  \"status\": 400,\n  \"detail\": \"The transaction failed when submitted to the stellar network. The `extras.result_codes` field on this response contains further details",
+      "result_codes": "{'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}",
+      "attempted_unix": 1798340750
+    },
+    {
+      "step": "A_poster_dispute_refund",
+      "tx_hash": "86f44faa0bdfb63943420567764af6ad0ba1420e7551328db6a97fb598962024",
+      "horizon": {
+        "hash": "86f44faa0bdfb63943420567764af6ad0ba1420e7551328db6a97fb598962024",
+        "successful": true,
+        "ledger": 6463421,
+        "created_at": "2026-12-27T03:06:05Z",
+        "source_account": "GCR5NAJVRNUAIBAZYVZEJIZSG4CJW45UAWHOZAEQNSHFGJBZLBX5UQQG"
+      }
+    },
+    {
+      "label": "B poster late reclaim in RELEASE",
+      "result": "rejected",
+      "error": "<Response [status_code=400, text={\n  \"type\": \"https://stellar.org/horizon-errors/transaction_failed\",\n  \"title\": \"Transaction Failed\",\n  \"status\": 400,\n  \"detail\": \"The transaction failed when submitted to the stellar network. The `extras.result_codes` field on this response contains further details",
+      "result_codes": "{'transaction': 'tx_failed', 'operations': ['op_cannot_claim']}",
+      "attempted_unix": 1798340819
+    },
+    {
+      "step": "B_worker_silence_claim",
+      "tx_hash": "786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263",
+      "horizon": {
+        "hash": "786ac560cbce8b3e7f93e6747b600bd3cd73638e58fa7c18e9049b07ac95d263",
+        "successful": true,
+        "ledger": 6463433,
+        "created_at": "2026-12-27T03:07:05Z",
+        "source_account": "GCJALR2HTKWBXUPGA5ZRF36GK2V2B6CIYAL2Q3BVIZ2RNMN7JPBNYHVQ"
+      }
+    }
+  ],
+  "status_after": {
+    "A_balance_gone": true,
+    "B_balance_gone": true
+  },
+  "finished_unix": 1798340828
+}
