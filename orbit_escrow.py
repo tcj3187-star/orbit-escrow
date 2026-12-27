@@ -161,6 +161,8 @@ class EscrowReceipt:
     refund_after_unix: int
     task_sha256: str
     asset: str = "native"  # "native" or "CODE:ISSUER" for issued assets
+    dispute_start_unix: int | None = None  # optimistic only
+    release_after_unix: int | None = None  # optimistic only
 
 
 class OrbitEscrow:
@@ -316,27 +318,48 @@ class OrbitEscrow:
 
     def _submit_create(self, poster_secret, worker_public, amount_xlm,
                        task_spec, claimants, receipt_deadline_unix,
-                       asset: Asset | None = None) -> EscrowReceipt:
+                       asset: Asset | None = None,
+                       dispute_start_unix: int | None = None,
+                       release_after_unix: int | None = None) -> EscrowReceipt:
         asset = asset or Asset.native()
         poster = Keypair.from_secret(poster_secret)
         if worker_public == poster.public_key:
             raise ValueError("worker and poster must differ")
         digest = self.task_digest(task_spec)
         source = self.server.load_account(poster.public_key)
-        tx = (
+        builder = (
             TransactionBuilder(source, self.passphrase, base_fee=BASE_FEE)
             .add_text_memo(f"orbit:{digest[:22]}")  # 28-byte memo limit
             .append_create_claimable_balance_op(
                 asset=asset, amount=amount_xlm, claimants=claimants)
-            .set_timeout(120).build()
         )
+        if dispute_start_unix is not None:
+            # Never land already in REVIEW/RELEASE: tx must expire
+            # before the dispute window opens (Sol round-5 audit).
+            if int(time.time()) >= dispute_start_unix:
+                raise ValidationError(
+                    "delivery window expired before submit; use a longer window",
+                    "WINDOW_EXPIRED")
+            builder = builder.add_time_bounds(0, dispute_start_unix - 1)
+        else:
+            builder = builder.set_timeout(120)
+        tx = builder.build()
         tx.sign(poster)
-        resp = self.server.submit_transaction(tx)
+        try:
+            resp = self.server.submit_transaction(tx)
+        except Exception as e:
+            # Ambiguous: Horizon may have accepted it. Surface the hash
+            # so a retry does not lock funds twice (Sol round-5 audit).
+            raise RuntimeError(
+                f"submit outcome unknown for tx {tx.hash_hex()}; check "
+                f"that hash on Horizon before retrying: {e}") from e
         balance_id = self._balance_id_from_tx(resp["hash"], poster.public_key, amount_xlm, worker_public)
         return EscrowReceipt(balance_id=balance_id, tx_hash=resp["hash"],
             poster=poster.public_key, worker=worker_public, amount_xlm=amount_xlm,
             refund_after_unix=receipt_deadline_unix, task_sha256=digest,
-            asset=self.asset_label(asset))
+            asset=self.asset_label(asset),
+            dispute_start_unix=dispute_start_unix,
+            release_after_unix=release_after_unix)
 
     def create_escrow(self, poster_secret: str, worker_public: str,
                       amount_xlm: str, refund_after_seconds: int,
@@ -371,7 +394,9 @@ class OrbitEscrow:
         return self._submit_create(poster_secret, worker_public, amount_xlm, task_spec,
             self.build_optimistic_claimants(worker_public, poster_public,
                                             dispute_start, release_after),
-            release_after, asset)
+            release_after, asset,
+            dispute_start_unix=dispute_start,
+            release_after_unix=release_after)
 
     def _balance_id_from_tx(self, tx_hash: str, sponsor: str, amount_xlm=None, worker=None) -> str:
         """Deterministic: the balance_id on this tx's own

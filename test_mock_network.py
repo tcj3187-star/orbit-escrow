@@ -132,3 +132,21 @@ def test_balance_id_never_guesses(esc, monkeypatch):
 
 def test_escrow_status_mocked(esc):
     assert esc.escrow_status(BALANCE_ID)["id"] == BALANCE_ID
+
+
+def test_optimistic_receipt_schedule_and_time_bounds(esc):
+    receipt = esc.create_optimistic_escrow(
+        POSTER.secret, WORKER.public_key, "10", 3600, 86400, "task")
+    assert receipt.dispute_start_unix is not None
+    assert receipt.release_after_unix == receipt.dispute_start_unix + 86400
+    assert receipt.refund_after_unix == receipt.release_after_unix
+    tx = esc.server.submitted[-1].transaction
+    assert tx.preconditions.time_bounds.max_time == receipt.dispute_start_unix - 1
+
+
+def test_ambiguous_submit_surfaces_hash(esc):
+    def boom(tx):
+        raise ConnectionError("timeout")
+    esc.server.submit_transaction = boom
+    with pytest.raises(RuntimeError, match="outcome unknown for tx [0-9a-f]{64}"):
+        esc.create_escrow(POSTER.secret, WORKER.public_key, "10", 3600, "task")

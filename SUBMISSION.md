@@ -50,7 +50,7 @@ Verified on-chain evidence (Stellar testnet, Horizon):
 - Base mode 2026-12-24: 4 verified testnet hashes in README.
 
 Included: Python SDK + CLI (one-command demos `cli.py demo`,
-`optimistic_demo.py`, `asset_demo.py`), 139 offline unit/mock tests +
+`optimistic_demo.py`, `asset_demo.py`), 141 offline unit/mock tests +
 1 opt-in live integration test (passed live 2026-12-27), 97% coverage of
 the core module, CI (pytest + coverage + ruff), single-file browser
 simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 17 evidence screenshots, 81-second narrated demo video (v2), README

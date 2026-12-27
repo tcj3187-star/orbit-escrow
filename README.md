@@ -26,10 +26,10 @@ claimed as done.
 
 | Claim | Evidence | How to verify | Status |
 |---|---|---|---|
-| 139 offline tests pass + 1 opt-in live integration test (7 unit + 74 negative + 25 state-machine + 15 optimistic + 11 asset + 7 mock-network) | `logs/test_121_output.txt` (2026-12-26 run) + CI workflow `.github/workflows/ci.yml` | `.venv/bin/python -m pytest -q` → `139 passed, 1 skipped`; coverage `--cov=orbit_escrow` → 97% (2026-12-27) | ✅ Verified locally 2026-12-27; integration test passed live same day (`logs/integration_2026-12-27.txt`) |
+| 141 offline tests pass + 1 opt-in live integration test (7 unit + 74 negative + 25 state-machine + 15 optimistic + 11 asset + 9 mock-network) | `logs/test_121_output.txt` (2026-12-26 run) + CI workflow `.github/workflows/ci.yml` | `.venv/bin/python -m pytest -q` → `141 passed, 1 skipped`; coverage `--cov=orbit_escrow` → 97% (2026-12-27) | ✅ Verified locally 2026-12-27; integration test passed live same day (`logs/integration_2026-12-27.txt`) |
 | Base escrow: worker-claim path ran on testnet | Create `1bf57c96…bcc312`, claim `3291071e…eb2a` (full hashes below) | Open each hash on Horizon testnet / Stellar Expert | ✅ Ran once, 2026-12-24 |
 | Base escrow: poster-refund-after-deadline path ran on testnet | Create `82eca207…533b`, refund `9ec6b286…2d44` (full hashes below) | Same as above | ✅ Ran once, 2026-12-24 |
-| Optimistic Release state machine: LOCKED/REVIEW/RELEASE, no race, half-open boundaries | `orbit_escrow.optimistic_state` + `test_optimistic_release.py` (15 cases, in the 139) | Run that test file; boundary cases dispute-1/dispute/release-1/release | ✅ Offline-verified |
+| Optimistic Release state machine: LOCKED/REVIEW/RELEASE, no race, half-open boundaries | `orbit_escrow.optimistic_state` + `test_optimistic_release.py` (15 cases, in the 141) | Run that test file; boundary cases dispute-1/dispute/release-1/release | ✅ Offline-verified |
 | Optimistic Release predicates built correctly | `build_optimistic_claimants` + predicate-structure tests | Inspect tests `test_worker_predicate_not_before_release`, `test_poster_predicate_and_window` | ✅ Offline-verified |
 | Optimistic Release run live on testnet (dispute + silence-release) | Create `9e7a0daa…aee8` → dispute-refund `86f44faa…2024`; create `bf0e463a…e9b` → silence-claim `786ac560…d263`; `logs/optimistic_testnet_run.json` + `optimistic_demo.py` | Open each hash on Horizon testnet; re-run `.venv/bin/python optimistic_demo.py` | ✅ Ran once, 2026-12-27; 3 predicate-violating claims rejected on-chain (LOCKED worker, LOCKED poster, RELEASE poster) |
 | Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 wallet signing verified live (Varial 5.55.0, both poster-refund and worker-claim loops) |
@@ -145,12 +145,12 @@ Requires Python 3.10+. Testnet demo needs no funds (Friendbot pays).
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest -q
-# expected: 139 passed, 1 skipped (offline; integration test is opt-in)
+# expected: 141 passed, 1 skipped (offline; integration test is opt-in)
 .venv/bin/python cli.py demo        # separate manual live-testnet run
 ```
 
 Verified locally 2026-12-27 with Python 3.12.3, stellar-sdk 17.1.0,
-pytest 9.2.0: `139 passed, 1 skipped`, coverage of `orbit_escrow.py` 97%. `requirements.txt` pins the runtime deps
+pytest 9.2.0: `141 passed, 1 skipped`, coverage of `orbit_escrow.py` 97%. `requirements.txt` pins the runtime deps
 (`stellar-sdk>=17,<18`, `requests>=2.31,<3`); pytest is a test-only dep
 and is not in `requirements.txt`, hence the explicit install above.
 
@@ -186,10 +186,10 @@ deadline refund. The CLI is testnet-only; secrets on the CLI are demo-only.
 | `test_asset_support.py` | 11 | Offline issued-asset validation (parse/label/half-specified rejection) | None |
 | `test_mock_network.py` | 7 | Mocked-Horizon network paths (fund/balance/trustline/pay/create/claim/status, balance-id fallback) | None (mock) |
 | `test_integration_testnet.py` | 1 | Opt-in live testnet optimistic escrow (`ORBIT_INTEGRATION=1`), skipped by default; passed live 2026-12-27 | Testnet |
-| **Total** | **140** | **139 offline unit/mock + 1 opt-in live integration** | — |
+| **Total** | **142** | **141 offline unit/mock + 1 opt-in live integration** | — |
 
 - Reproduce: the three commands under "How to run" above; expected
-  output `139 passed, 1 skipped`. Per-file: 7 + 74 + 25 + 15 + 11 + 7 (+1
+  output `141 passed, 1 skipped`. Per-file: 7 + 74 + 25 + 15 + 11 + 9 (+1
   opt-in integration). Full verbose output from the 2026-12-26 run
   (121 tests then): `logs/test_121_output.txt`. CI: `.github/workflows/ci.yml`
   (pytest + coverage + ruff).
@@ -269,7 +269,7 @@ and `00000000ca985f865ca06e256830d0e3aa0bbc2e6e217ea26cb81c566156d0f46fd46fc2`
   testnet lookup (404 vs 5xx distinguished), §4 Freighter/Varial wallet signing (verified live)
   testnet signing (create + claim; verified live 2026-12-27).
 - `logs/test_121_output.txt` — full verbose pytest evidence (121 passed,
-  2026-12-26 run; suite is now 139 + 1 opt-in integration).
+  2026-12-26 run; suite is now 141 + 1 opt-in integration).
 - `asset_demo.py` — live issued-asset (tUSD stand-in) optimistic escrow
   on testnet (2026-12-27 evidence in `logs/asset_testnet_run.json`).
 - `.github/workflows/ci.yml` — CI: pytest + coverage + ruff.
