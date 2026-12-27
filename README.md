@@ -35,12 +35,15 @@ claimed as done.
 | Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 wallet signing verified live (Varial 5.55.0, both poster-refund and worker-claim loops) |
 | Horizon read-only status lookup, 404 vs 5xx distinguished | Frontend §3 + `status` handling tests | Paste a claimed balance ID (404) vs a malformed ID (rejected locally) | ✅ Implemented |
 | Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ✅ Verified live 2026-12-27 (Varial 5.55.0 real popup sign: lock [76981811…](https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde) → REVIEW claim [728c1c71…](https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c); test-env CDN/Horizon egress proxied, screenshots docs/evidence/09–12); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
-| State-machine visuals + evidence index | `docs/evidence/` (real Chromium screenshots `01_create-form.png`…`08_test-log.png`, captured 2026-12-27, plus earlier labelled state cards) | Open the PNGs; LOCKED both buttons disabled, REVIEW/RELEASE exactly one enabled, CLAIMED/REFUNDED show "(simulated)" | ✅ Done 2026-12-27 |
-| ~90-second demo video | `docs/orbitescrow-demo-90s.mp4` (92s, 720p, narrated screen recording of the simulation + evidence + real test/testnet output, recorded 2026-12-27; TTS narration) + `VIDEO_SCRIPT_90S.md` | Play the MP4; honesty lines at start/middle/end | ✅ Recorded (v2 in production) |
+| State-machine visuals + evidence index | `docs/evidence/` (17 PNGs: frontend states, test log, Varial wallet flow `09`–`12`, captured 2026-12-27) | Open the PNGs; LOCKED both buttons disabled, REVIEW/RELEASE exactly one enabled, CLAIMED/REFUNDED show "(simulated)" | ✅ Done 2026-12-27 |
+| Demo video v2 | `docs/orbitescrow-demo-v2.mp4` (81s, 720p, real Varial wallet signing + worker claim + Circle USDC evidence, burned-in subtitles, TTS narration, 2026-12-27) | Play the MP4 | ✅ Recorded |
 | Circle USDC escrow (stablecoin path) | Real Circle testnet USDC (issuer `GBBD47IF…FLA5`): create 10 USDC [1b10cb5c…](https://stellar.expert/explorer/testnet/tx/1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e) → worker claim [9d8204c2…](https://stellar.expert/explorer/testnet/tx/9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3); `logs/usdc_testnet_run.json`. Earlier tUSD test-issued run: create `dd90dfec…a9` → claim `1124e1ce…a9` (`asset_demo.py`) | Open hashes on Stellar Expert; `python verify_evidence.py` | ✅ Ran 2026-12-27 against Circle's testnet issuer |
 | Mainnet safety, real users/revenue | — | — | ❌ Not claimed (mainnet untested) |
 
 ## How it works
+
+Optimistic Release is the headline mechanism (three phases above). The
+naive base mode, kept for comparison, works as follows:
 
 1. The poster locks XLM in a claimable balance naming two claimants:
    - **Worker** — predicate `unconditional`: can claim at any time,

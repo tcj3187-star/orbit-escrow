@@ -2,7 +2,7 @@
 
 **Title:** OrbitEscrow — Zero-Contract, Time-Locked Optimistic Escrow on Stellar (CAP-23)
 
-**Tagline:** Non-custodial, three-phase optimistic escrow for $50–$500 cross-border micro-work — built purely on Stellar native CAP-23 claimable-balance predicates, zero smart-contract risk. Testnet prototype.
+**Tagline:** Non-custodial, three-phase optimistic escrow for $50–$500 cross-border micro-work — built purely on Stellar native CAP-23 claimable-balance predicates, no custom smart contract to audit or exploit. Testnet prototype.
 
 **Description:**
 
@@ -53,14 +53,14 @@ Included: Python SDK + CLI (one-command demos `cli.py demo`,
 `optimistic_demo.py`, `asset_demo.py`), 139 offline unit/mock tests +
 1 opt-in live integration test (passed live 2026-12-27), 97% coverage of
 the core module, CI (pytest + coverage + ruff), single-file browser
-simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 13 real screenshots, 92-second narrated demo video, README
+simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 17 evidence screenshots, 81-second narrated demo video (v2), README
 evidence verification table + market-fit section.
 
 Honest boundaries: predicates enforce time, not deliverable quality;
 REVIEW reclaim is unilateral (no arbitration); no early release
 (predicates immutable); mainnet untested; zero live users/revenue.
 Browser wallet signing verified live on testnet 2026-12-27 via Varial
-Wallet 5.55.0 (Freighter's successor): lock
+Wallet 5.55.0 (Freighter renamed Varial, Oct 2026; same extension, Freighter API v6): lock
 https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde
 → REVIEW claim
 https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c
@@ -75,4 +75,4 @@ users, SEP-24 off-ramp links.
 
 **Repo:** https://github.com/tcj3187-star/orbit-escrow
 **Live demo:** https://tcj3187-star.github.io/orbit-escrow/frontend/
-**Demo video:** `docs/orbitescrow-demo-90s.mp4` in repo (92s narrated screen recording, 2026-12-27)
+**Demo video:** `docs/orbitescrow-demo-v2.mp4` in repo (81s, real wallet signing + on-chain evidence, 2026-12-27)
