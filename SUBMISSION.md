@@ -50,7 +50,7 @@ Included: Python SDK + CLI (one-command demos `cli.py demo`,
 `optimistic_demo.py`, `asset_demo.py`), 139 offline unit/mock tests +
 1 opt-in live integration test (passed live 2026-12-27), 97% coverage of
 the core module, CI (pytest + coverage + ruff), single-file browser
-simulator + Freighter testnet signing section, 8 real screenshots, 92-second narrated demo video, README
+simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 8 real screenshots, 92-second narrated demo video, README
 evidence verification table + market-fit section.
 
 Honest boundaries: predicates enforce time, not deliverable quality;

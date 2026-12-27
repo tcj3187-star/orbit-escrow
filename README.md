@@ -8,8 +8,8 @@ cannot). Claim windows never overlap. Deterministic time settlement
 only — no delivery judgement, no arbiter.**
 
 Scope, exactly as implemented: Python library + CLI + single-file
-frontend (simulation + experimental Freighter testnet signing, live
-signing not yet exercised), native XLM and issued assets, Horizon status
+frontend (simulation + experimental Freighter/Varial testnet signing, live
+signing not yet exercised) at https://tcj3187-star.github.io/orbit-escrow/frontend/, native XLM and issued assets, Horizon status
 lookup. No agent-board/bounty-platform/x402 integration, no delivery/
 quality check, no arbiter. A naive base mode (worker unconditional,
 poster after deadline, with its race) is included and labelled for
@@ -34,7 +34,7 @@ claimed as done.
 | Optimistic Release run live on testnet (dispute + silence-release) | Create `9e7a0daa…aee8` → dispute-refund `86f44faa…2024`; create `bf0e463a…e9b` → silence-claim `786ac560…d263`; `logs/optimistic_testnet_run.json` + `optimistic_demo.py` | Open each hash on Horizon testnet; re-run `.venv/bin/python optimistic_demo.py` | ✅ Ran once, 2026-12-27; 3 predicate-violating claims rejected on-chain (LOCKED worker, LOCKED poster, RELEASE poster) |
 | Single-page frontend closed loop (create → LOCKED → REVIEW → RELEASE → terminal) | `frontend/index.html` (simulation offline; §4 wallet loads SDK via CDN) | Open the file in a browser, click demo preset; watch buttons never both enable | ✅ Simulation never signs; §4 Freighter experimental |
 | Horizon read-only status lookup, 404 vs 5xx distinguished | Frontend §3 + `status` handling tests | Paste a claimed balance ID (404) vs a malformed ID (rejected locally) | ✅ Implemented |
-| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter (testnet), lock an escrow | ⚠️ Implemented; live signing not yet exercised (no Freighter extension in build env), public URL pending push |
+| Freighter wallet signing (testnet) | `frontend/index.html` §4: connect, build createClaimableBalance XDR, Freighter sign, submit to Horizon testnet; XDR construction checked offline in Node with @stellar/stellar-sdk 13.3.0 (`frontend/xdr_check.js`, roundtrip OK 2026-12-27) | Open frontend over http(s), connect Freighter/Varial (testnet; Freighter was renamed Varial in Oct 2026, same extension), lock an escrow | ⚠️ Implemented; live signing not yet exercised (no Freighter/Varial extension in build env); public frontend https://tcj3187-star.github.io/orbit-escrow/frontend/ |
 | State-machine visuals + evidence index | `docs/evidence/` (real Chromium screenshots `01_create-form.png`…`08_test-log.png`, captured 2026-12-27, plus earlier labelled state cards) | Open the PNGs; LOCKED both buttons disabled, REVIEW/RELEASE exactly one enabled, CLAIMED/REFUNDED show "(simulated)" | ✅ Done 2026-12-27 |
 | ~90-second demo video | `docs/orbitescrow-demo-90s.mp4` (92s, 720p, narrated screen recording of the simulation + evidence + real test/testnet output, recorded 2026-12-27; TTS narration) + `VIDEO_SCRIPT_90S.md` | Play the MP4; honesty lines at start/middle/end | ✅ Recorded; ⏳ public upload link pending owner confirmation |
 | Issued-asset escrow (stablecoin path) | tUSD (test-issued stand-in, not Circle USDC) optimistic escrow: create `dd90dfec…a9` → worker claim `1124e1ce…a9`, trustlines + issuance hashes in `logs/asset_testnet_run.json`, `asset_demo.py` | Open hashes on Horizon testnet; re-run `.venv/bin/python asset_demo.py` | ✅ Ran once 2026-12-27; same code path accepts USDC code+issuer, not run against Circle's issuer |
