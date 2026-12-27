@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+reviews/
+logs/carbon_first_2026-12-27.txt
+node_modules/
