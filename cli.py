@@ -29,14 +29,7 @@ def cmd_fund(esc: OrbitEscrow, args) -> None:
 
 
 def cmd_create(esc: OrbitEscrow, args) -> None:
-    create_args = dict(
-        poster_secret=args.poster_secret,
-        worker_public=args.worker,
-        amount_xlm=args.amount,
-        task_spec=args.task,
-        asset_code=args.asset_code,
-        asset_issuer=args.asset_issuer,
-    )
+    create_args = {"poster_secret": args.poster_secret, "worker_public": args.worker, "amount_xlm": args.amount, "task_spec": args.task, "asset_code": args.asset_code, "asset_issuer": args.asset_issuer}
     if args.base:
         receipt = esc.create_escrow(refund_after_seconds=args.refund_after, **create_args)
     else:
