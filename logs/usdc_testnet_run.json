@@ -1,0 +1,20 @@
+{
+  "result": "ok",
+  "poster": "GCLV5WQ4T6B3VHHEUQ4RGWWK6KZ3ASHX6XKDYKPPOWMRBY5TWL2JOSKU",
+  "worker": "GC73UN447E2IW5J3AD5C4UDPGLFIRVDUM3UD4IYDEFNE2ZCUMKIZN7RZ",
+  "steps": [
+    {
+      "step": "poster_trustline",
+      "tx_hash": "ff869b0d91a0042e15b1a9fc78c9f0b4ab6bbf041ef86d7055ecf85fc2db83e1"
+    },
+    {
+      "step": "worker_trustline",
+      "tx_hash": "d383f007ee4b6201323522dd4bee8a28689e4efdcf27a10024392b4d187d53a6"
+    }
+  ],
+  "create": {
+    "tx_hash": "1b10cb5cecccf5e57b11e4c49bffa44f6cb8628cebe4fc65c5aa325fba79081e",
+    "balance_id": "000000005c8488c82276d3e8b661d494f7527cc82b513a1354e5f2d4d79cc5a48a1aec10"
+  },
+  "claim": "9d8204c25c4ed3b967ec1d4f412c7e3e10692400f6808ddd9277191deb1a39d3"
+}
