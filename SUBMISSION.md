@@ -4,7 +4,7 @@
 
 **Tagline:** Non-custodial, three-phase optimistic escrow for $50–$500 cross-border micro-work — built purely on Stellar native CAP-23 claimable-balance predicates, no custom smart contract to audit or exploit. Testnet prototype.
 
-**Links:** Repo: https://github.com/tcj3187-star/orbit-escrow · Live demo: https://tcj3187-star.github.io/orbit-escrow/frontend/ · Demo video: https://github.com/tcj3187-star/orbit-escrow/blob/main/docs/orbitescrow-demo-v2.mp4 · Evidence: https://github.com/tcj3187-star/orbit-escrow#evidence-verification-table-read-this-first
+**Links:** Repo: https://github.com/tcj3187-star/orbit-escrow · Live demo: https://tcj3187-star.github.io/orbit-escrow/frontend/ · Demo video: https://youtu.be/wK0JlZkibpc · Evidence: https://github.com/tcj3187-star/orbit-escrow#evidence-verification-table-read-this-first
 
 **Description:**
 
