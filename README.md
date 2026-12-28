@@ -10,8 +10,8 @@ only — no delivery judgement, no arbiter.**
 Scope, exactly as implemented: Python library + CLI + single-file
 frontend (simulation + Freighter/Varial testnet signing, verified live
 2026-12-27 with Varial Wallet 5.55.0) at https://tcj3187-star.github.io/orbit-escrow/frontend/, native XLM and issued assets, Horizon status
-lookup. No agent-board/bounty-platform/x402 integration, no delivery/
-quality check, no arbiter. A naive base mode (worker unconditional,
+lookup. Agent-board/bounty-platform/x402 integrations are future work, not
+claimed; delivery/quality check and arbiter are out of scope. A naive base mode (worker unconditional,
 poster after deadline, with its race) is included and labelled for
 comparison. See `TRUST_BOUNDARIES.md`.
 
@@ -26,7 +26,7 @@ claimed as done.
 
 | Claim | Evidence | How to verify | Status |
 |---|---|---|---|
-| 141 offline tests pass + 1 opt-in live integration test (7 unit + 74 negative + 25 state-machine + 15 optimistic + 11 asset + 9 mock-network) | `logs/test_121_output.txt` (2026-12-26 run) + CI workflow `.github/workflows/ci.yml` | `.venv/bin/python -m pytest -q` → `141 passed, 1 skipped`; coverage `--cov=orbit_escrow` → 97% (2026-12-27) | ✅ Verified locally 2026-12-27; integration test passed live same day (`logs/integration_2026-12-27.txt`) |
+| 141 offline tests pass + 1 opt-in live integration test (7 unit + 74 negative + 25 state-machine + 15 optimistic + 11 asset + 9 mock-network) | `logs/test_141_output.txt` (2026-12-28 run) + CI workflow `.github/workflows/ci.yml` | `.venv/bin/python -m pytest -q` → `141 passed, 1 skipped`; coverage `--cov=orbit_escrow` → 97% (2026-12-27) | ✅ Verified locally 2026-12-27; integration test passed live same day (`logs/integration_2026-12-27.txt`) |
 | Base escrow: worker-claim path ran on testnet | Create `1bf57c96…bcc312`, claim `3291071e…eb2a` (full hashes below) | Open each hash on Horizon testnet / Stellar Expert | ✅ Ran once, 2026-12-24 |
 | Base escrow: poster-refund-after-deadline path ran on testnet | Create `82eca207…533b`, refund `9ec6b286…2d44` (full hashes below) | Same as above | ✅ Ran once, 2026-12-24 |
 | Optimistic Release state machine: LOCKED/REVIEW/RELEASE, no race, half-open boundaries | `orbit_escrow.optimistic_state` + `test_optimistic_release.py` (15 cases, in the 141) | Run that test file; boundary cases dispute-1/dispute/release-1/release | ✅ Offline-verified |

@@ -4,6 +4,8 @@
 
 **Tagline:** Non-custodial, three-phase optimistic escrow for $50–$500 cross-border micro-work — built purely on Stellar native CAP-23 claimable-balance predicates, no custom smart contract to audit or exploit. Testnet prototype.
 
+**Links:** Repo: https://github.com/tcj3187-star/orbit-escrow · Live demo: https://tcj3187-star.github.io/orbit-escrow/frontend/ · Demo video: https://github.com/tcj3187-star/orbit-escrow/blob/main/docs/orbitescrow-demo-v2.mp4 · Evidence: https://github.com/tcj3187-star/orbit-escrow#evidence-verification-table-read-this-first
+
 **Description:**
 
 The problem: small cross-border freelance tasks ($50–$500) are squeezed
@@ -27,6 +29,8 @@ deliverable spec rides in the tx memo (88-bit pointer, not full terms).
 Target wedge: repeat client–contractor pairs and reputation-backed
 crypto-native micro-tasks, not zero-trust strangers.
 
+**Market-fit hypothesis (unvalidated):** repeat client–contractor pairs doing $50–$500 tasks; a 10% marketplace fee on a $200 task is $20, and this escrow targets that fee/approval gap without a custom contract. Validation plan: 10 paid pilot escrows across 3 repeat pairs; success = 3 repeat pairs and 10 completed escrows.
+
 Verified on-chain evidence (Stellar testnet, Horizon):
 - Optimistic dispute path 2026-12-27: create
   https://stellar.expert/explorer/testnet/tx/9e7a0daa5cecf39c379f4dfb3a2d4a1848dc5f8e31a539751f9ab9db6a25aee8
@@ -46,8 +50,16 @@ Verified on-chain evidence (Stellar testnet, Horizon):
   → worker claim
   https://stellar.expert/explorer/testnet/tx/1124e1ce693e2946aad10de830ea5f9b5dbd8579fd4143e6e633688dcb8856a9
 - Protocol enforcement: 3 predicate-violating claims (worker in LOCKED,
-  poster in LOCKED, poster in RELEASE) rejected natively by the network.
+  poster in LOCKED, poster in RELEASE) rejected natively by the network; raw run log: `logs/optimistic_testnet_run.json`.
 - Base mode 2026-12-24: 4 verified testnet hashes in README.
+- Browser-wallet loops verified live on testnet 2026-12-27 via Varial Wallet 5.55.0 (Freighter renamed Varial, Oct 2026; same extension, Freighter API v6): poster lock
+  https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde
+  → REVIEW claim
+  https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c
+  and worker lock
+  https://stellar.expert/explorer/testnet/tx/c81634800fa0d49b2d66d4e1108a91b00eee6f67d0e1b79fabc033d5af5fe27a
+  → worker claim in RELEASE
+  https://stellar.expert/explorer/testnet/tx/e90f430b2b783a9c6495faf1c09330aa4212fb02c92f22b4cc68d27f2a39dce5
 
 Included: Python SDK + CLI (one-command demos `cli.py demo`,
 `optimistic_demo.py`, `asset_demo.py`), 141 offline unit/mock tests +
@@ -56,18 +68,7 @@ the core module, CI (pytest + coverage + ruff), single-file browser
 simulator + Freighter/Varial testnet signing section (live at https://tcj3187-star.github.io/orbit-escrow/frontend/), 17 evidence screenshots, 81-second narrated demo video (v2), README
 evidence verification table + market-fit section.
 
-Honest boundaries: predicates enforce time, not deliverable quality;
-REVIEW reclaim is unilateral (no arbitration); no early release
-(predicates immutable); mainnet untested; zero live users/revenue.
-Browser wallet signing verified live on testnet 2026-12-27 via Varial
-Wallet 5.55.0 (Freighter renamed Varial, Oct 2026; same extension, Freighter API v6): lock
-https://stellar.expert/explorer/testnet/tx/769818118726de8d4197ff9bfcef991914667f16d7d6670b546f87d87c65adde
-→ REVIEW claim
-https://stellar.expert/explorer/testnet/tx/728c1c7114f1e05216507ba729beeb20b8194f6a395f52a98524cbb017946c9c
-Worker-side browser loop also verified 2026-12-27: lock
-https://stellar.expert/explorer/testnet/tx/c81634800fa0d49b2d66d4e1108a91b00eee6f67d0e1b79fabc033d5af5fe27a
-→ worker claim in RELEASE
-https://stellar.expert/explorer/testnet/tx/e90f430b2b783a9c6495faf1c09330aa4212fb02c92f22b4cc68d27f2a39dce5
+**Scope boundaries by design:** predicates enforce time, not deliverable quality; REVIEW reclaim is unilateral (no arbiter); release timing is immutable (no early release). These are acceptable for repeat pairs with off-chain trust, not zero-trust strangers. Mainnet untested; no live users/revenue yet.
 Next steps after the hackathon: live-verify with real
 users, SEP-24 off-ramp links.
 
